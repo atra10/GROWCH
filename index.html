@@ -4131,7 +4131,7 @@ function rumus(v,hs){
   var cid="mk2",c=course(cid),F=window.UASF;if(!c||!F){location.replace("#");return}
   var h='<div class="cs uas-fx" style="--c:var(--mk2)">'+crumb(c,E("Rumus & kamus UAS","Final formulas & glossary"));
   h+='<header class="cs-head"><div><span class="cs-eye">'+E("Cheat sheet UAS · ","Final cheat sheet · ")+esc(wr(cid))+'</span><h1>'+esc(c.code)+' · '+E("Rumus & kamus","Formulas & glossary")+'</h1></div>'+
-    '<div class="cs-acts"><button class="btn ghost" type="button" id="fxdl" hidden>'+DL+'Download PDF</button><a class="btn" href="#uas-mk2">'+E("Latihan kuis UAS","Practise the final")+' →</a></div><p class="cs-msg" id="fxmsg"></p></header>';
+    '<div class="cs-acts"><button class="btn ghost" type="button" id="fxdl" hidden>'+DL+E("PDF lengkap (7 hlm)","Full PDF (7 pp)")+'</button><button class="btn ghost" type="button" id="fxdl2" hidden>'+DL+E("PDF ringkas (2 hlm)","Compact PDF (2 pp)")+'</button><a class="btn" href="#uas-mk2">'+E("Latihan kuis UAS","Practise the final")+' →</a></div><p class="cs-msg" id="fxmsg"></p></header>';
   if(!window.__PRINT__)h+=tabs(cid,"fx");
   h+='<nav class="fx-jump">'+F.weeks.map(function(w){return'<a href="#fxw'+w.n+'" data-j="fxw'+w.n+'">W'+w.n+'</a>'}).join("")+'<a href="#fxk" data-j="fxk">'+E("Kamus","Glossary")+'</a></nav>';
   h+=F.weeks.map(function(w){var cw=c.weeks.find(function(x){return x.n===w.n});
@@ -4148,11 +4148,13 @@ function rumus(v,hs){
   if(window.__PRINT__){document.documentElement.setAttribute("data-print","");window.__PRINT_READY__=true;return}
   v.querySelectorAll("[data-j]").forEach(function(a){a.onclick=function(e){e.preventDefault();var t=document.getElementById(a.dataset.j);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}});
   var q=v.querySelector("#fxq");if(q)q.oninput=function(){var s=q.value.trim().toLowerCase(),n=0;v.querySelectorAll(".fx-tbl tbody tr").forEach(function(r){var ok=!s||r.textContent.toLowerCase().indexOf(s)>=0;r.hidden=!ok;if(ok)n++});v.querySelector("#fxnone").hidden=n>0};
-  var btn=v.querySelector("#fxdl"),msg=v.querySelector("#fxmsg"),file="pdf/rumus-mk2.pdf",name="Rumus & kamus UAS MK 2.pdf";
+  var msg=v.querySelector("#fxmsg");
+  [["#fxdl","pdf/rumus-mk2.pdf","Rumus & kamus UAS MK 2.pdf"],["#fxdl2","pdf/rumus-mk2-ringkas.pdf","Cheat sheet UAS MK 2 (2 halaman).pdf"]].forEach(function(d){var btn=v.querySelector(d[0]),file=d[1],name=d[2];
   var get=function(){return fetch(file).then(function(r){if(!r.ok)throw{code:"missing"};return r.blob()})};
   var fail=function(e){var cd=e&&e.code;msg.textContent=cd==="declined"?"":cd==="missing"?E("PDF belum tersedia.","PDF not available yet."):E("Download tidak bisa dilakukan di sini.","Download isn't available here.")};
   if(!window.claude){btn.hidden=false;btn.onclick=function(){get().then(function(b){var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)},fail)};return}
   window.claude.use("downloads").then(function(dl){if(!dl||!btn.isConnected)return;btn.hidden=false;btn.onclick=function(){get().then(function(b){return dl.save({filename:name,data:b})}).catch(fail)}}).catch(function(){});
+  });
 }
 window.SECTIONS=window.SECTIONS||{};
 window.SECTIONS.uas={render:render};
