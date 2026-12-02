@@ -556,6 +556,29 @@ body[data-sec="akun"] .acctbtn{box-shadow:inset 0 0 0 2px var(--primary)}
 .app-stats .bad b{color:var(--bad)}
 .secnav a[data-sec="todo"]{--sc:var(--todo)}.secnav a[data-sec="uang"]{--sc:var(--fin)}
 /* to-do */
+/* target */
+.tg-intro{color:var(--muted);margin:0 0 12px;line-height:1.6}
+.tg-per{background:var(--surface);border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--bd),var(--shadow);padding:10px 12px;margin-bottom:12px}
+.tg-per b{display:flex;flex-direction:column;align-items:center;text-align:center}.tg-per b small{font-weight:600;color:var(--c);font-size:12px}
+.tg-back{margin:0 0 12px;text-align:center}.tg-hist{margin:0 0 12px;color:var(--muted);font-size:14px}
+.tg-carry{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;margin-bottom:12px;border-radius:var(--r-lg);background:color-mix(in srgb,var(--c) 10%,var(--surface));box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 35%,var(--line))}
+.tg-warn{margin:12px 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,#D9822B 14%,var(--surface));color:var(--ink);font-size:14px}
+.tg-yrl span{white-space:nowrap}.tg-yrl{flex:1 1 150px;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:0 0 0 12px;font-size:13px;font-weight:700;color:var(--muted)}.tg-yrl input{border:0!important;flex:1;width:0;padding-left:0!important}
+.tg-add{margin-bottom:16px}.tg-add .td-addrow select,.tg-add .td-addrow input{flex:1 1 150px}
+.td-addrow select#tdg{flex:1 1 200px}
+.tg-it{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.tg-it:first-child{border-top:0}.tg-it .td-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.tg-it.done .td-t{text-decoration:line-through;color:var(--muted)}
+.tg-it .td-ck{margin-top:2px}
+.tg-ring{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--soft) 0)}
+.tg-ring b{width:34px;height:34px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:11px}
+.td-meta .tg-up{color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--surface))}
+.td-meta .tg-yr{background:var(--c);color:var(--surface)}.td-meta .tg-kid.none{font-weight:500}
+.tg-bar{display:block;height:6px;border-radius:99px;background:var(--soft);overflow:hidden}.tg-bar i{display:block;height:100%;background:var(--c);border-radius:99px}
+.tg-step{display:flex;gap:6px;align-items:center}.tg-step button{width:32px;height:32px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:18px;font-weight:700;cursor:pointer}
+.tg-step input{width:78px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 8px;font:inherit;text-align:center}
+.tg-it.arm .td-del{color:#fff;background:#C0392B}
+
 .td-add{display:flex;flex-direction:column;gap:10px;background:var(--surface);border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--bd),var(--shadow);padding:16px}
 .td-add input,.td-add select,.fin-form input,.fin-form select,.fin-open input{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:15px;font-family:inherit;min-width:0}
 .td-add input:focus-visible,.td-add select:focus-visible,.fin-form input:focus-visible,.fin-form select:focus-visible,.fin-open input:focus-visible{outline:none;border-color:var(--c)}
@@ -1042,7 +1065,7 @@ html[data-print] .easy>b:first-child{break-after:avoid}
 
 <header class="nav"><div class="nav-in">
   <a class="logo" href="#"><i class="logo-ic"><svg aria-hidden="true" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#456882"/><path d="M256 420Q176 382 92 410V318Q176 286 256 330Z" fill="#FFFFFF"/><path d="M256 420Q336 382 420 410V318Q336 286 256 330Z" fill="#FFFFFF"/><path d="M256 330C256 260 220 210 150 196C150 270 196 318 256 330Z" fill="#F0A55A"/><path d="M256 330C256 230 300 160 392 140C396 250 330 316 256 330Z" fill="#F0A55A"/></svg></i><span>Growch</span></a>
-  <nav class="secnav" aria-label="Bagian"><a href="#" data-sec="belajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/></svg><span data-l="belajar">Belajar</span></a><a href="#todo" data-sec="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>To-Do</span></a><a href="#uang" data-sec="uang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M16 12h2"/><path d="M2 10h20"/></svg><span data-l="uang">Keuangan</span></a><a href="#body" data-sec="body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/><path d="M3 9.5v5"/><path d="M21 9.5v5"/><path d="M6.5 12h11"/></svg><span>Body</span></a><a href="#legal" data-sec="legal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M5 7h14"/><path d="m5 7-3 7a3.5 3.5 0 0 0 6 0z"/><path d="m19 7-3 7a3.5 3.5 0 0 0 6 0z"/></svg><span>Legal</span></a></nav>
+  <nav class="secnav" aria-label="Bagian"><a href="#" data-sec="belajar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/></svg><span data-l="belajar">Belajar</span></a><a href="#todo" data-sec="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg><span>Target</span></a><a href="#uang" data-sec="uang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M16 12h2"/><path d="M2 10h20"/></svg><span data-l="uang">Keuangan</span></a><a href="#body" data-sec="body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/><path d="M3 9.5v5"/><path d="M21 9.5v5"/><path d="M6.5 12h11"/></svg><span>Body</span></a><a href="#legal" data-sec="legal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M5 7h14"/><path d="m5 7-3 7a3.5 3.5 0 0 0 6 0z"/><path d="m19 7-3 7a3.5 3.5 0 0 0 6 0z"/></svg><span>Legal</span></a></nav>
   <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" autocomplete="off" placeholder="Cari materi…" aria-label="Cari"><div class="results" id="results" hidden></div></div>
   <div class="pill-group" role="group" aria-label="Bahasa"><button id="lang-id" aria-pressed="true">ID</button><button id="lang-en" aria-pressed="false">EN</button></div>
@@ -2930,14 +2953,15 @@ var PRIO=function(){return[E("Biasa","Normal"),E("Penting","Important"),E("Mende
 var calYM=null,calSel=null;
 function addForm(def){
   return'<form class="td-add" id="tdadd"><input id="tdt" type="text" placeholder="'+E("Tambah tugas, misalnya: Kerjakan kuis MK 2","Add a task, e.g. Do the MK 2 quiz")+'" aria-label="'+E("Tugas baru","New task")+'" autocomplete="off">'+
-  '<div class="td-addrow"><input id="tdd" type="date" value="'+esc(def)+'" aria-label="'+E("Tanggal","Date")+'"><select id="tdp" aria-label="'+E("Prioritas","Priority")+'">'+PRIO().map(function(p,i){return'<option value="'+i+'">'+p+'</option>'}).join("")+'</select><button class="btn" type="submit">'+E("Tambah","Add")+'</button></div></form>';
+  '<div class="td-addrow"><input id="tdd" type="date" value="'+esc(def)+'" aria-label="'+E("Tanggal","Date")+'"><select id="tdp" aria-label="'+E("Prioritas","Priority")+'">'+PRIO().map(function(p,i){return'<option value="'+i+'">'+p+'</option>'}).join("")+'</select>'+weekOpts("")+'<button class="btn" type="submit">'+E("Tambah","Add")+'</button></div></form>';
 }
 function item(t){
   var td=today(),late=!t.done&&t.d&&t.d<td;
   return'<li class="td-it'+(t.done?" done":"")+(late?" late":"")+'" data-id="'+t.id+'"><label class="td-ck"><input type="checkbox"'+(t.done?" checked":"")+' aria-label="'+E("Selesai","Done")+'"><span></span></label>'+
-  '<div class="td-tx"><span class="td-t">'+esc(t.t)+'</span><span class="td-meta">'+(t.p?'<i class="td-pr p'+t.p+'">'+PRIO()[t.p]+'</i>':'')+(t.d?'<i class="td-dt">'+(t.d===td?E("Hari ini","Today"):t.d===addDays(td,1)?E("Besok","Tomorrow"):fdate(t.d))+'</i>':'')+'</span></div>'+
+  '<div class="td-tx"><span class="td-t">'+esc(t.t)+'</span><span class="td-meta">'+(t.p?'<i class="td-pr p'+t.p+'">'+PRIO()[t.p]+'</i>':'')+(t.g&&tgName(t.g)?'<i class="tg-up">↑ '+esc(tgName(t.g))+'</i>':'')+(t.d?'<i class="td-dt">'+(t.d===td?E("Hari ini","Today"):t.d===addDays(td,1)?E("Besok","Tomorrow"):fdate(t.d))+'</i>':'')+'</span></div>'+
   '<button class="td-del" type="button" aria-label="'+E("Hapus tugas","Delete task")+'">'+X+'</button></li>';
 }
+function tgName(id){var x=findIt(tg(),id);return x?x.t:""}
 function sortT(a){return a.slice().sort(function(x,y){return(x.d||"9")<(y.d||"9")?-1:(x.d||"9")>(y.d||"9")?1:(y.p||0)-(x.p||0)})}
 function group(title,list,cls){return list.length?'<div class="bk-head"><h3>'+title+'</h3><span>'+list.length+'</span></div><ul class="td-list'+(cls?" "+cls:"")+'">'+sortT(list).map(item).join("")+'</ul>':""}
 function vList(a){
@@ -2945,7 +2969,7 @@ function vList(a){
   var late=open.filter(function(t){return t.d&&t.d<td}),now=open.filter(function(t){return t.d===td}),tom=open.filter(function(t){return t.d===tm}),
       later=open.filter(function(t){return t.d&&t.d>tm}),none=open.filter(function(t){return!t.d});
   var h=addForm(td)+group(E("Terlambat","Overdue"),late,"late")+group(E("Hari ini","Today"),now)+group(E("Besok","Tomorrow"),tom)+group(E("Mendatang","Upcoming"),later)+group(E("Tanpa tanggal","No date"),none);
-  if(!open.length)h+='<p class="td-empty">'+E("Belum ada tugas. Tulis satu di atas — mulai dari yang kecil.","No tasks yet. Add one above — start small.")+'</p>';
+  if(!open.length)h+='<p class="td-empty">'+E("Belum ada tugas harian. Tulis satu di atas — mulai dari yang kecil.","No daily tasks yet. Add one above — start small.")+'</p>';
   if(done.length)h+='<details class="td-done"><summary>'+E("Selesai","Done")+' ('+done.length+')</summary><ul class="td-list">'+done.slice(0,30).map(item).join("")+'</ul><button class="btn ghost" type="button" id="tdclr">'+E("Hapus semua yang selesai","Clear finished tasks")+'</button></details>';
   return h;
 }
@@ -2962,16 +2986,123 @@ function vCal(a){
   var day=(by[calSel]||[]);
   return g+'<div class="bk-head"><h3>'+fdate(calSel)+'</h3><span>'+day.length+' '+E("tugas","tasks")+'</span></div>'+addForm(calSel)+(day.length?'<ul class="td-list">'+sortT(day).map(item).join("")+'</ul>':'<p class="td-empty">'+E("Belum ada tugas di tanggal ini.","Nothing on this day yet.")+'</p>');
 }
+/* ---------- TARGET (pengganti To-Do) ---------- */
+var ICO_TGT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>';
+function tg(){var o=lget("target_v1",null);if(!o||typeof o!=="object")o={};if(!Array.isArray(o.items))o.items=[];return o}
+function saveTg(o){lset("target_v1",o)}
+var LV=["w","m","y","l"];
+var LVN={w:["Mingguan","Weekly"],m:["Bulanan","Monthly"],y:["Tahunan","Yearly"],l:["Jangka panjang","Long-term"]};
+var LVH={w:"minggu",m:"bulan",y:"tahun",l:"panjang"};
+var CAP={w:7,m:7,y:5,l:5};
+var UP={w:"m",m:"y",y:"l",l:null};
+function lvName(l){return E(LVN[l][0],LVN[l][1])}
+function wkStart(s){var p=s.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)}
+function curPer(l){var t=today();return l==="w"?wkStart(t):l==="m"?t.slice(0,7):l==="y"?t.slice(0,4):""}
+function shiftPer(l,per,n){if(l==="w")return addDays(per,7*n);if(l==="m")return shiftMonth(per,n);if(l==="y")return String(+per+n);return""}
+function perLabel(l,per){
+  if(l==="w"){var e=addDays(per,6),a=per.split("-"),b=e.split("-");var m1=L(MON)[+a[1]-1].slice(0,3),m2=L(MON)[+b[1]-1].slice(0,3);
+    return(+a[2])+(m1===m2?"":" "+m1)+" – "+(+b[2])+" "+m2+" "+b[0]}
+  if(l==="m")return monthLabel(per);if(l==="y")return per;return""}
+function perRel(l,per){var c=curPer(l);if(per===c)return E({w:"Minggu ini",m:"Bulan ini",y:"Tahun ini"}[l],{w:"This week",m:"This month",y:"This year"}[l]);
+  if(per===shiftPer(l,c,-1))return E({w:"Minggu lalu",m:"Bulan lalu",y:"Tahun lalu"}[l],{w:"Last week",m:"Last month",y:"Last year"}[l]);
+  if(per===shiftPer(l,c,1))return E({w:"Minggu depan",m:"Bulan depan",y:"Tahun depan"}[l],{w:"Next week",m:"Next month",y:"Next year"}[l]);return""}
+function isDone(x){return x.k==="num"?(+x.cur||0)>=(+x.goal||1):!!x.done}
+function pct(x){return x.k==="num"?Math.max(0,Math.min(1,(+x.cur||0)/(+x.goal||1))):(x.done?1:0)}
+function fmtN(n){n=+n||0;return(Math.round(n*100)/100).toLocaleString(en()?"en-US":"id-ID")}
+var tgView={w:null,m:null,y:null};
+function kids(it,o,tk){if(it.lv==="w")return tk.filter(function(t){return t.g===it.id});return o.items.filter(function(x){return x.pt===it.id&&!x.mv})}
+function kidDone(k){return k.lv?isDone(k):!!k.done}
+function findIt(o,id){for(var i=0;i<o.items.length;i++)if(o.items[i].id===id)return o.items[i];return null}
+function parentOpts(o,lv,sel){var up=UP[lv];if(!up)return"";var per=up==="l"?null:curPer(up);
+  var list=o.items.filter(function(x){return x.lv===up&&!x.mv&&(up==="l"||x.per===per||(up==="y"&&x.per>=per))});
+  return'<select class="tg-sel" data-f="pt" aria-label="'+E("Terhubung ke","Linked to")+'"><option value="">'+E("Tidak terhubung","Not linked")+'</option>'+list.map(function(x){return'<option value="'+x.id+'"'+(x.id===sel?" selected":"")+'>↑ '+esc(x.t)+(up==="l"&&x.yr?" ("+x.yr+")":"")+'</option>'}).join("")+'</select>'}
+function tgForm(o,lv,per){
+  var ph={w:E("Contoh: Rangkum W12 semua MK","E.g. Summarise W12 for every course"),m:E("Contoh: Selesaikan laporan ALP","E.g. Finish the ALP report"),y:E("Contoh: Lulus P3MDI dan masuk BUMN","E.g. Graduate P3MDI and join an SOE"),l:E("Contoh: Menjadi direksi BUMN","E.g. Become an SOE director")}[lv];
+  return'<form class="td-add tg-add" data-lv="'+lv+'"><input data-f="t" type="text" placeholder="'+esc(ph)+'" aria-label="'+E("Target baru","New target")+'" autocomplete="off" maxlength="200">'+
+  '<div class="td-addrow">'+(lv==="l"?'<label class="tg-yrl"><span>'+E("Tahun target","Target year")+'</span><input data-f="yr" type="number" min="'+(new Date().getFullYear())+'" max="2100" value="'+(new Date().getFullYear()+10)+'" aria-label="'+E("Target tahun","Target year")+'" title="'+E("Target tahun","Target year")+'"></label>':'')+
+  '<select data-f="k" aria-label="'+E("Jenis target","Target type")+'"><option value="chk">'+E("Centang","Tick box")+'</option><option value="num">'+E("Angka (0/5 bab)","Number (0/5)")+'</option></select>'+
+  '<input data-f="goal" class="tg-num" type="number" min="1" step="any" placeholder="'+E("Jumlah","Amount")+'" aria-label="'+E("Jumlah target","Goal amount")+'" hidden>'+
+  '<input data-f="unit" class="tg-num" type="text" maxlength="20" placeholder="'+E("Satuan (bab, km, …)","Unit (chapters, km, …)")+'" aria-label="'+E("Satuan","Unit")+'" hidden>'+
+  parentOpts(o,lv,"")+'<button class="btn" type="submit">'+E("Tambah","Add")+'</button></div></form>'}
+function tgCard(it,o,tk){
+  var d=isDone(it),ks=kids(it,o,tk),kd=ks.filter(kidDone).length,par=it.pt?findIt(o,it.pt):null,p=pct(it);
+  var h='<li class="tg-it'+(d?" done":"")+'" data-id="'+it.id+'">';
+  if(it.k==="num")h+='<span class="tg-ring" style="--p:'+Math.round(p*100)+'"><b>'+Math.round(p*100)+'%</b></span>';
+  else h+='<label class="td-ck"><input type="checkbox" data-a="tog"'+(it.done?" checked":"")+' aria-label="'+E("Tercapai","Achieved")+'"><span></span></label>';
+  h+='<div class="td-tx"><span class="td-t">'+esc(it.t)+'</span><span class="td-meta">';
+  if(it.lv==="l"&&it.yr){var yl=it.yr-new Date().getFullYear();h+='<i class="tg-yr">'+it.yr+(yl>0?" · "+yl+" "+E("tahun lagi","yrs to go"):"")+'</i>'}
+  if(par)h+='<i class="tg-up">↑ '+esc(par.t)+'</i>';
+  if(it.k==="num")h+='<i class="tg-cnt">'+fmtN(it.cur)+' / '+fmtN(it.goal)+(it.unit?" "+esc(it.unit):"")+'</i>';
+  if(ks.length)h+='<i class="tg-kid">'+kd+'/'+ks.length+' '+E(it.lv==="w"?"tugas harian selesai":"target turunan tercapai",it.lv==="w"?"daily tasks done":"linked targets achieved")+'</i>';
+  else if(it.lv!=="w")h+='<i class="tg-kid none">'+E("Belum ada target turunan","No linked targets yet")+'</i>';
+  h+='</span>';
+  if(ks.length)h+='<span class="tg-bar"><i style="width:'+Math.round(kd/ks.length*100)+'%"></i></span>';
+  if(it.k==="num")h+='<span class="tg-step"><button type="button" data-a="dec" aria-label="'+E("Kurangi","Decrease")+'">−</button><input type="number" step="any" data-a="set" value="'+(+it.cur||0)+'" aria-label="'+E("Capaian","Progress")+'"><button type="button" data-a="inc" aria-label="'+E("Tambah","Increase")+'">+</button></span>';
+  h+='</div><button class="td-del" type="button" data-a="del" aria-label="'+E("Hapus target","Delete target")+'">'+X+'</button></li>';
+  return h}
+function vLevel(lv,o,tk){
+  var cap=CAP[lv],h="";
+  if(lv==="l"){
+    var L1=o.items.filter(function(x){return x.lv==="l"}).sort(function(a,b){return(a.yr||9999)-(b.yr||9999)});
+    h+='<p class="tg-intro">'+E("Visi jangka panjang: 2, 10, atau 20+ tahun ke depan. Progresnya terlihat dari target tahunan yang terhubung ke sini.","Long-term vision: 2, 10 or 20+ years out. Progress shows through the yearly targets linked here.")+'</p>';
+    h+=tgForm(o,lv,"");
+    if(L1.length>cap)h+='<p class="tg-warn">'+E("Sudah "+L1.length+" target jangka panjang. Saran: maksimal "+cap+" supaya tetap fokus.",L1.length+" long-term targets. Tip: keep it to "+cap+" or fewer to stay focused.")+'</p>';
+    if(!L1.length)return h+'<p class="td-empty">'+E("Belum ada visi jangka panjang. Mulai dari satu: kamu ingin jadi apa 10 tahun lagi?","No long-term vision yet. Start with one: who do you want to be in 10 years?")+'</p>';
+    return h+'<ul class="td-list tg-list tg-tl">'+L1.map(function(x){return tgCard(x,o,tk)}).join("")+'</ul>'}
+  var per=tgView[lv]||curPer(lv),cur=curPer(lv);tgView[lv]=per;
+  var list=o.items.filter(function(x){return x.lv===lv&&x.per===per&&!x.mv});
+  var prev=shiftPer(lv,per,-1),pl=o.items.filter(function(x){return x.lv===lv&&x.per===prev}),plOpen=pl.filter(function(x){return!x.mv&&!isDone(x)});
+  h+='<div class="cal-top tg-per"><button type="button" class="cal-nav" data-p="-1" aria-label="'+E("Periode sebelumnya","Previous period")+'">‹</button><b>'+perLabel(lv,per)+(perRel(lv,per)?'<small>'+perRel(lv,per)+'</small>':'')+'</b><button type="button" class="cal-nav" data-p="1" aria-label="'+E("Periode berikutnya","Next period")+'">›</button></div>';
+  if(per!==cur)h+='<p class="tg-back"><button type="button" class="btn ghost" data-p="0">'+E("Kembali ke "+perRel(lv,cur).toLowerCase(),"Back to "+perRel(lv,cur).toLowerCase())+'</button></p>';
+  if(pl.length){var pd=pl.filter(isDone).length;h+='<p class="tg-hist">'+E(perRel(lv,prev)||perLabel(lv,prev),perRel(lv,prev)||perLabel(lv,prev))+': <b>'+pd+'/'+pl.length+'</b> '+E("tercapai","achieved")+'</p>'}
+  if(plOpen.length&&per===cur)h+='<div class="tg-carry"><span>'+E(plOpen.length+" target "+perRel(lv,prev).toLowerCase()+" belum tercapai.",plOpen.length+" target(s) from "+perRel(lv,prev).toLowerCase()+" not achieved.")+'</span><button type="button" class="btn" data-a="carry">'+E("Bawa ke "+perRel(lv,cur).toLowerCase(),"Carry to "+perRel(lv,cur).toLowerCase())+'</button></div>';
+  h+=tgForm(o,lv,per);
+  if(list.length>cap)h+='<p class="tg-warn">'+E("Sudah "+list.length+" target. Saran: maksimal "+cap+" supaya tidak kewalahan.",list.length+" targets. Tip: keep it to "+cap+" or fewer so it stays doable.")+'</p>';
+  if(!list.length)return h+'<p class="td-empty">'+E("Belum ada target "+lvName(lv).toLowerCase()+" untuk periode ini.","No "+lvName(lv).toLowerCase()+" targets for this period yet.")+'</p>';
+  var dn=list.filter(isDone).length;
+  return h+'<div class="bk-head"><h3>'+lvName(lv)+'</h3><span>'+dn+'/'+list.length+' '+E("tercapai","achieved")+'</span></div><ul class="td-list tg-list">'+list.map(function(x){return tgCard(x,o,tk)}).join("")+'</ul>'}
+function bindLevel(v,lv,re){
+  v.querySelectorAll(".tg-per [data-p],.tg-back [data-p]").forEach(function(b){b.onclick=function(){var n=+b.dataset.p;tgView[lv]=n===0?curPer(lv):shiftPer(lv,tgView[lv]||curPer(lv),n);re()}});
+  var f=v.querySelector(".tg-add");
+  if(f){var ks=f.querySelector('[data-f="k"]');ks.onchange=function(){f.querySelectorAll(".tg-num").forEach(function(i){i.hidden=ks.value!=="num"})};
+    f.onsubmit=function(e){e.preventDefault();var g=function(k){var el=f.querySelector('[data-f="'+k+'"]');return el?el.value:""};
+      var t=g("t").trim();if(!t){f.querySelector('[data-f="t"]').focus();return}
+      var it={id:uid(),lv:lv,t:t.slice(0,200),k:g("k")==="num"?"num":"chk",done:false,pt:g("pt")||"",at:Date.now()};
+      if(it.k==="num"){it.goal=Math.max(+g("goal")||1,0.0001);it.cur=0;it.unit=g("unit").trim().slice(0,20)}
+      if(lv==="l")it.yr=+g("yr")||new Date().getFullYear()+10;else it.per=tgView[lv]||curPer(lv);
+      var o=tg();o.items.push(it);saveTg(o);re();var n=v.querySelector('.tg-add [data-f="t"]');if(n)n.focus()}}
+  var cb=v.querySelector('[data-a="carry"]');
+  if(cb)cb.onclick=function(){var o=tg(),cur=curPer(lv),prev=shiftPer(lv,cur,-1);
+    o.items.forEach(function(x){if(x.lv===lv&&x.per===prev&&!x.mv&&!isDone(x)){var c=JSON.parse(JSON.stringify(x));c.id=uid();c.per=cur;c.at=Date.now();x.mv=c.id;o.items.push(c);
+      o.items.forEach(function(y){if(y.pt===x.id&&!y.mv)y.pt=c.id});if(lv==="w"){var tk=tasks();tk.forEach(function(t){if(t.g===x.id&&!t.done)t.g=c.id});saveTasks(tk)}}});
+    saveTg(o);re()};
+  v.querySelectorAll(".tg-it").forEach(function(li){var id=li.dataset.id;
+    var upd=function(fn){var o=tg(),x=findIt(o,id);if(!x)return;fn(x,o);saveTg(o);re()};
+    li.querySelectorAll("[data-a]").forEach(function(el){var a=el.dataset.a;
+      if(a==="tog")el.onchange=function(){upd(function(x){x.done=!x.done;x.dt=x.done?Date.now():0})};
+      if(a==="inc")el.onclick=function(){upd(function(x){x.cur=(+x.cur||0)+1})};
+      if(a==="dec")el.onclick=function(){upd(function(x){x.cur=Math.max(0,(+x.cur||0)-1)})};
+      if(a==="set")el.onchange=function(){upd(function(x){x.cur=Math.max(0,+el.value||0)})};
+      if(a==="del")el.onclick=function(){var o=tg(),x=findIt(o,id);if(!x)return;
+        if(!li.classList.contains("arm")){li.classList.add("arm");el.setAttribute("aria-label",E("Klik sekali lagi untuk menghapus","Click again to delete"));el.title=E("Klik sekali lagi untuk menghapus","Click again to delete");setTimeout(function(){li.classList.remove("arm")},3000);return}
+        o.items=o.items.filter(function(y){return y.id!==id});o.items.forEach(function(y){if(y.pt===id)y.pt="";if(y.mv===id)y.mv=""});saveTg(o);
+        var tk=tasks();tk.forEach(function(t){if(t.g===id)t.g=""});saveTasks(tk);re()}})})}
+function weekOpts(sel){var o=tg(),w=curPer("w"),list=o.items.filter(function(x){return x.lv==="w"&&!x.mv&&x.per===w});
+  if(!list.length)return"";return'<select id="tdg" aria-label="'+E("Terhubung ke target mingguan","Linked weekly target")+'"><option value="">'+E("Tidak terhubung","Not linked")+'</option>'+list.map(function(x){return'<option value="'+x.id+'"'+(x.id===sel?" selected":"")+'>↑ '+esc(x.t)+'</option>'}).join("")+'</select>'}
 function todo(v,hs){
-  var sub=hs.split("-")[1]||"",a=tasks(),td=today();
-  var late=a.filter(function(t){return!t.done&&t.d&&t.d<td}).length,now=a.filter(function(t){return!t.done&&t.d===td}).length,doneToday=a.filter(function(t){return t.done&&t.at&&ymd(new Date(t.at))===td}).length;
-  v.innerHTML='<div class="app td"><div class="banner"><span class="ico">'+ICO_TODO+'</span><div><h1>To-Do</h1><p>'+E("Catat tugas, beri tanggal dan prioritas, lalu centang kalau sudah selesai.","Write tasks down, give them a date and priority, tick them off when done.")+'</p>'+
-    '<div class="app-stats"><span><b>'+now+'</b> '+E("hari ini","today")+'</span><span'+(late?' class="bad"':'')+'><b>'+late+'</b> '+E("terlambat","overdue")+'</span><span><b>'+doneToday+'</b> '+E("selesai hari ini","done today")+'</span></div></div></div>'+
-    tabs([["",E("Daftar","List")],["kalender",E("Kalender","Calendar")]],sub,"todo")+(sub==="kalender"?vCal(a):vList(a))+'</div>';
-  bindTabs(v);
+  var sub=hs.split("-")[1]||"",a=tasks(),td=today(),o=tg();
+  var lvOf={minggu:"w",bulan:"m",tahun:"y",panjang:"l"}[sub];
+  var now=a.filter(function(t){return t.d===td}),nowDone=now.filter(function(t){return t.done}).length,late=a.filter(function(t){return!t.done&&t.d&&t.d<td}).length;
+  var st=function(l){var p=curPer(l),li=o.items.filter(function(x){return x.lv===l&&x.per===p&&!x.mv});return'<b>'+li.filter(isDone).length+'/'+li.length+'</b>'};
+  v.innerHTML='<div class="app td"><div class="banner"><span class="ico">'+ICO_TGT+'</span><div><h1>Target</h1><p>'+E("Dari visi jangka panjang sampai tugas hari ini. Hubungkan setiap target ke target di atasnya supaya kelihatan semuanya menuju ke mana.","From long-term vision down to today's tasks. Link each target to the one above it so you can see where everything leads.")+'</p>'+
+    '<div class="app-stats"><span><b>'+nowDone+'/'+now.length+'</b> '+E("hari ini","today")+'</span>'+(late?'<span class="bad"><b>'+late+'</b> '+E("terlambat","overdue")+'</span>':'')+'<span>'+st("w")+' '+E("minggu ini","this week")+'</span><span>'+st("m")+' '+E("bulan ini","this month")+'</span></div></div></div>'+
+    tabs([["",E("Harian","Daily")],["minggu",E("Mingguan","Weekly")],["bulan",E("Bulanan","Monthly")],["tahun",E("Tahunan","Yearly")],["panjang",E("Jangka panjang","Long-term")],["kalender",E("Kalender","Calendar")]],sub,"todo")+
+    (lvOf?vLevel(lvOf,o,a):sub==="kalender"?vCal(a):vList(a))+'</div>';
+  bindTabs(v);var sel=v.querySelector('.tabs [aria-selected="true"]');if(sel&&sel.scrollIntoView)try{sel.scrollIntoView({block:"nearest",inline:"center"})}catch(e){}
   var re=function(){todo(v,hs)};
+  if(lvOf){bindLevel(v,lvOf,re);return}
   var f=v.querySelector("#tdadd");if(f)f.onsubmit=function(e){e.preventDefault();var t=v.querySelector("#tdt").value.trim();if(!t){v.querySelector("#tdt").focus();return}
-    var l=tasks();l.push({id:uid(),t:t.slice(0,200),d:v.querySelector("#tdd").value||"",p:+v.querySelector("#tdp").value||0,done:false});saveTasks(l);re();var n=v.querySelector("#tdt");if(n)n.focus()};
+    var gs=v.querySelector("#tdg");var l=tasks();l.push({id:uid(),t:t.slice(0,200),d:v.querySelector("#tdd").value||"",p:+v.querySelector("#tdp").value||0,g:gs?gs.value:"",done:false});saveTasks(l);re();var n=v.querySelector("#tdt");if(n)n.focus()};
   v.querySelectorAll(".td-it").forEach(function(li){var id=li.dataset.id;
     li.querySelector("input").onchange=function(){var l=tasks();l.forEach(function(t){if(t.id===id){t.done=!t.done;t.at=t.done?Date.now():0}});saveTasks(l);re()};
     li.querySelector(".td-del").onclick=function(){saveTasks(tasks().filter(function(t){return t.id!==id}));re()}});
@@ -4168,7 +4299,7 @@ window.SECTIONS.rumus={render:rumus};
 var SB_URL="https://lkcslipepzxwhesjvipv.supabase.co";
 var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxrY3NsaXBlcHp4d2hlc2p2aXB2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4NTkxODMsImV4cCI6MjEwODQzNTE4M30.ijPkDCdhwJciMowi-8rTd97jvA9RXtmkUiEISFfYrtw";
 
-var KEYS=["p3md-done","p3md-best","p3md-last","p3md-lang","p3md-theme","body_p","bulk_w","bulk_c","gym_v1","cindy_v1","bulk_h","legal_best","todo_v1","fin_v1","uts_best","uts_st_mk1","uts_st_mk2","uts_st_mk3","uts_st_mk4","uts_st_mk5","uts_st_mk6","uas_best","uas_st_mk1","uas_st_mk2","uas_st_mk3","uas_st_mk4","uas_st_mk5","uas_st_mk6","uas_es_mk1","uas_es_mk2","uas_es_mk3","uas_es_mk4","uas_es_mk5","uas_es_mk6"];
+var KEYS=["p3md-done","p3md-best","p3md-last","p3md-lang","p3md-theme","body_p","bulk_w","bulk_c","gym_v1","cindy_v1","bulk_h","legal_best","todo_v1","target_v1","fin_v1","uts_best","uts_st_mk1","uts_st_mk2","uts_st_mk3","uts_st_mk4","uts_st_mk5","uts_st_mk6","uas_best","uas_st_mk1","uas_st_mk2","uas_st_mk3","uas_st_mk4","uas_st_mk5","uas_st_mk6","uas_es_mk1","uas_es_mk2","uas_es_mk3","uas_es_mk4","uas_es_mk5","uas_es_mk6"];
 var SDK="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
 var inClaude=!!window.claude, configured=!!(SB_URL&&SB_KEY);
 var sb=null,user=null,ready=false,pushTimer=null,status="",suppress=false;
@@ -4272,7 +4403,7 @@ function render(v){
       '<p class="acct-sync" id="acst">'+esc(stText()||(syncAt?E("Terakhir disimpan: ","Last saved: ")+new Date(syncAt).toLocaleString(en()?"en-GB":"id-ID",{dateStyle:"medium",timeStyle:"short"}):""))+'</p>'+
       '<div class="acct-row"><button class="btn" type="button" id="acsync">'+E("Simpan sekarang","Save now")+'</button><button class="btn ghost" type="button" id="acout">'+E("Keluar","Sign out")+'</button></div></section>'+
       '<form class="acct-card" id="acf"><h2>'+E("Nama tampilan","Display name")+'</h2>'+fld("nm",E("Nama","Name"),"text","name",name())+m+'<button class="btn" type="submit">'+E("Simpan nama","Save name")+'</button></form>'+
-      '<p class="acct-fine">'+E("Yang disimpan: materi selesai, skor kuis, materi terakhir dibuka, bahasa, tema, to-do, catatan keuangan, target Body, catatan berat, program latihan, dan centang latihan hari ini. Keluar akan menghapus data itu dari browser ini (tetap aman di akunmu).","Saved: finished topics, quiz scores, last topic opened, language, theme, to-dos, money records, Body targets, weight log, workout program and today's workout ticks. Signing out clears them from this browser (they stay safe in your account).")+'</p>');
+      '<p class="acct-fine">'+E("Yang disimpan: materi selesai, skor kuis, materi terakhir dibuka, bahasa, tema, target & tugas harian, catatan keuangan, target Body, catatan berat, program latihan, dan centang latihan hari ini. Keluar akan menghapus data itu dari browser ini (tetap aman di akunmu).","Saved: finished topics, quiz scores, last topic opened, language, theme, to-dos, money records, Body targets, weight log, workout program and today's workout ticks. Signing out clears them from this browser (they stay safe in your account).")+'</p>');
     v.querySelector("#acsync").onclick=function(){push()};
     v.querySelector("#acout").onclick=function(){var b=this;b.disabled=true;(rd("acct_dirty")?push():Promise.resolve()).then(function(){return sb.auth.signOut()}).then(function(){KEYS.concat(["acct_uid","acct_sync_at","acct_dirty"]).forEach(function(k){wr(k,null)});location.hash="";location.reload()})};
     bind(v,function(f){var n=f.nm.trim();if(!n)return fail(E("Nama tidak boleh kosong.","Name can't be empty."));
