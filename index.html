@@ -31322,6 +31322,790 @@ window.addSoal("mk6", 13, [
 ]);
 })();
 
+
+/* ===== Week 14 (6 Des 2026) ===== */
+(function(){
+function ST(o){return o.id.map(function(x,i){return {id:x,en:o.en[i]}})}
+window.addWeek("mk4", {
+  n: 14,
+  title: { id: "MRP dan ERP", en: "MRP and ERP" },
+  summary: {
+    id: "Minggu ini membahas dua sistem perencanaan: ERP (satu basis data bersama untuk seluruh perusahaan) dan MRP (aritmetika yang mengubah rencana produksi menjadi pesanan pembelian). Isinya: hidup sebelum dan sesudah ERP, empat modul utama (keuangan, manufaktur, penjualan, SDM); permintaan independen (diramal) vs dependen (dihitung); tiga input MRP (master schedule, bill of materials, status persediaan) dan outputnya (planned order release); explosion BOM; tabel MRP gross-to-net; ukuran lot (lot-for-lot dan trade-off biaya setup vs simpan); serta model cloud (on-premises, IaaS, PaaS, SaaS) dan pilihan SaaS ERP vs cloud ERP sendiri. Tiga kasus: SodaStream Canada (migrasi ke Oracle NetSuite), industri baterai isi ulang (MRP saat permintaan tidak pasti), dan Kimia Farma (selisih 800 kg paracetamol antara ERP dan rak). Benang merahnya: perbaiki input sebelum membeli model yang lebih baik.",
+    en: "This week covers two planning systems: ERP (one shared database for the whole company) and MRP (the arithmetic that turns a build plan into purchase orders). It covers life before and after ERP and the four main modules (finance, manufacturing, sales, HR); independent (forecast) vs dependent (calculated) demand; MRP's three inputs (master schedule, bill of materials, inventory status) and its output (planned order releases); the BOM explosion; the gross-to-net MRP table; lot sizing (lot-for-lot and the setup-vs-holding trade-off); and cloud models (on-premises, IaaS, PaaS, SaaS) with the choice between SaaS ERP and your own cloud ERP. Three cases: SodaStream Canada (moving to Oracle NetSuite), rechargeable batteries (MRP under uncertain demand) and Kimia Farma (an 800 kg paracetamol gap between the ERP and the shelf). The common thread: fix the inputs before you buy a better model."
+  },
+  sections: [
+    {
+      h: { id: "Sebelum dan sesudah ERP", en: "Before and after ERP" },
+      p: {
+        id: `<p><strong>ERP (enterprise resource planning)</strong> = satu basis data bersama untuk seluruh perusahaan. Ide intinya sederhana: ubah satu angka di satu tempat, semua orang langsung melihatnya.</p>
+<div class="vs"><div><h4>Sebelum: lima sistem terpisah</h4>Satu pesanan diketik <strong>lima kali</strong>. Setiap tim menyimpan salinannya sendiri. Tidak ada yang melihat gambaran utuh.<br><em>Hasilnya:</em> terlambat, angka salah, stok berlebih.</div><i>vs</i><div><h4>Sesudah: satu sistem ERP</h4>Pesanan diketik <strong>sekali</strong>. Setiap tim membaca catatan yang sama. Sistem meneruskannya otomatis.<br><em>Hasilnya:</em> satu versi kebenaran (one version of the truth).</div></div>
+<table><tr><th>Modul utama</th><th>Isinya</th></tr>
+<tr><td><strong>Finance</strong></td><td>Buku besar (general ledger). Semua transaksi akhirnya dicatat di sini.</td></tr>
+<tr><td><strong>Manufacturing</strong></td><td>Rencana produksi, bahan, kapasitas, pemasok.</td></tr>
+<tr><td><strong>Sales &amp; Marketing</strong></td><td>Pesanan, harga, dan data pelanggan.</td></tr>
+<tr><td><strong>Human Resources</strong></td><td>Penggajian dan komisi, dihitung dari data penjualan yang sama.</td></tr></table>
+<div class="note tip"><b>Contoh alur</b>Tenaga penjual memasukkan pesanan (Sales). Manufaktur langsung melihat kebutuhan produksi dan bahan. Saat barang dikirim, piutang tercatat di Finance. Komisi penjual dihitung HR dari pesanan yang sama. Tidak ada yang mengetik ulang.</div>
+<div class="note warn"><b>Harga integrasi: keseragaman</b>Berbagi data berarti semua bagian harus <strong>sepakat pada definisi yang sama</strong> (misalnya apa itu "pelanggan aktif", kode akun mana untuk biaya apa). ERP menyatukan perusahaan dengan memaksakan satu definisi. Jadi putuskan dulu apa yang layak dipertahankan sebelum mulai.</div>`,
+        en: `<p><strong>ERP (enterprise resource planning)</strong> = one shared database for the whole company. The core idea is simple: change a number in one place and everyone sees it.</p>
+<div class="vs"><div><h4>Before: five separate systems</h4>An order is typed in <strong>five times</strong>. Each team keeps its own copy. Nobody sees the whole picture.<br><em>Result:</em> delays, wrong numbers, extra stock.</div><i>vs</i><div><h4>After: one ERP system</h4>The order is typed in <strong>once</strong>. Every team reads the same record. The system routes it automatically.<br><em>Result:</em> one version of the truth.</div></div>
+<table><tr><th>Main module</th><th>Content</th></tr>
+<tr><td><strong>Finance</strong></td><td>The general ledger. Everything posts here in the end.</td></tr>
+<tr><td><strong>Manufacturing</strong></td><td>Production plans, materials, capacity, suppliers.</td></tr>
+<tr><td><strong>Sales &amp; Marketing</strong></td><td>Orders, pricing and the customer record.</td></tr>
+<tr><td><strong>Human Resources</strong></td><td>Payroll and commissions, from the same sales data.</td></tr></table>
+<div class="note tip"><b>An example flow</b>A salesperson enters an order (Sales). Manufacturing immediately sees the production and material need. When goods ship, the receivable posts in Finance. HR computes the commission from the same order. Nobody retypes anything.</div>
+<div class="note warn"><b>The price of integration: uniformity</b>Sharing data means every part must <strong>agree on the same definitions</strong> (e.g. what an "active customer" is, which account code takes which cost). ERP joins the firm by forcing one definition. Decide what's worth keeping before you start.</div>`
+      }
+    },
+    {
+      h: { id: "Dua jenis permintaan: independen vs dependen", en: "Two kinds of demand: independent vs dependent" },
+      p: {
+        id: `<p>Satu perbedaan ini menentukan semuanya.</p>
+<div class="vs"><div><h4>Permintaan independen</h4><strong>Kamu meramalnya.</strong> Datang dari pelanggan di luar perusahaan. Produk jadi: mobil, sandwich, lampu. Tidak pernah diketahui pasti.</div><i>vs</i><div><h4>Permintaan dependen</h4><strong>Kamu menghitungnya.</strong> Datang dari produk di atasnya. Komponen: ban, roti, fitting lampu. Jika 1 mobil butuh 4 ban, 5 mobil butuh 20 ban.</div></div>
+<div class="note tip"><b>Intinya</b>MRP adalah aritmetika untuk kolom kanan (permintaan dependen). <strong>Tidak perlu meramal</strong>: begitu rencana produk jadi ditetapkan, kebutuhan komponennya tinggal dikalikan.</div>
+<div class="note warn"><b>Kenapa tidak pakai EOQ/reorder point untuk komponen?</b> <em>(penjelasan tambahan, kaitan ke minggu 13)</em> Model reorder point menganggap permintaan mengalir rata. Permintaan komponen justru <em>bergerombol</em> (lumpy): nol di minggu tanpa produksi, lalu besar di minggu produksi. Menyimpan safety stock seolah permintaannya acak akan boros; MRP memesan tepat menjelang dibutuhkan.</div>`,
+        en: `<p>This single distinction drives everything.</p>
+<div class="vs"><div><h4>Independent demand</h4><strong>You forecast it.</strong> It comes from customers outside the firm. Finished products: a car, a sandwich, a light. You never know it exactly.</div><i>vs</i><div><h4>Dependent demand</h4><strong>You calculate it.</strong> It comes from the product above it. Parts: tyres, bread, sockets. If 1 car needs 4 tyres, 5 cars need 20.</div></div>
+<div class="note tip"><b>The point</b>MRP is the arithmetic for the right-hand column (dependent demand). <strong>No forecasting required</strong>: once the finished-goods plan is set, component needs are simply multiplied out.</div>
+<div class="note warn"><b>Why not EOQ/reorder points for components?</b> <em>(added explanation, linking to week 13)</em> Reorder-point models assume demand flows smoothly. Component demand is <em>lumpy</em>: zero in weeks with no production, then large in production weeks. Holding safety stock as if demand were random wastes money; MRP orders just before the need.</div>`
+      }
+    },
+    {
+      h: { id: "Input dan output MRP", en: "MRP inputs and outputs" },
+      p: {
+        id: `<div class="flow"><span>Master schedule: apa yang akan dibuat, dan kapan</span><span>Bill of materials: setiap produk terbuat dari apa</span><span>Status persediaan: apa yang sudah ada, dan lead time</span><span>MRP (explosion)</span><span>Planned order release: apa yang dipesan atau dibuat, berapa, dan hari mulainya</span></div>
+<table><tr><th>Input</th><th>Pertanyaan yang dijawab</th><th>Contoh</th></tr>
+<tr><td><strong>Master production schedule (MPS)</strong></td><td>Berapa produk jadi dibutuhkan per periode?</td><td>100 unit produk M di minggu 8</td></tr>
+<tr><td><strong>Bill of materials (BOM)</strong></td><td>Komponen apa, berapa per unit induk?</td><td>1 M = 2 N + 3 P</td></tr>
+<tr><td><strong>Inventory status</strong></td><td>Berapa stok di tangan, penerimaan terjadwal, lead time?</td><td>Stok N 50 unit, lead time 2 minggu</td></tr></table>
+<div class="note warn"><b>Sampah masuk, sampah keluar</b>"Beri MRP satu angka yang salah, ia akan memberimu jadwal yang <em>salah dengan sangat presisi</em>." MRP tidak pernah mempertanyakan inputnya; ia hanya menghitung.</div>`,
+        en: `<div class="flow"><span>Master schedule: what we'll build, and when</span><span>Bill of materials: what each product is made of</span><span>Inventory status: what we already have, and lead times</span><span>MRP (the explosion)</span><span>Planned order releases: what to order or build, how many, and the start day</span></div>
+<table><tr><th>Input</th><th>Question answered</th><th>Example</th></tr>
+<tr><td><strong>Master production schedule (MPS)</strong></td><td>How many finished products are needed per period?</td><td>100 units of product M in week 8</td></tr>
+<tr><td><strong>Bill of materials (BOM)</strong></td><td>Which parts, how many per parent unit?</td><td>1 M = 2 N + 3 P</td></tr>
+<tr><td><strong>Inventory status</strong></td><td>On hand, scheduled receipts, lead times?</td><td>50 units of N on hand, 2-week lead time</td></tr></table>
+<div class="note warn"><b>Garbage in, garbage out</b>"Feed it a wrong number and it gives you a <em>precisely wrong</em> schedule." MRP never questions its inputs; it only calculates.</div>`
+      }
+    },
+    {
+      h: { id: "Explosion BOM: turun per level dan kalikan", en: "The BOM explosion: work down the levels and multiply" },
+      p: {
+        id: `<p>Produk M (level 0) terdiri dari 2 N dan 3 P (level 1). Setiap N terdiri dari 2 R dan 4 S; setiap P terdiri dari 2 T dan 4 U (level 2).</p>
+<div class="flow"><span>M ×100</span><span>N = 2 × 100 = 200 · P = 3 × 100 = 300</span><span>R = 2 × 200 = 400 · S = 4 × 200 = 800 · T = 2 × 300 = 600 · U = 4 × 300 = 1.200</span></div>
+<table><tr><th>Komponen</th><th>Induk</th><th>Per induk</th><th>Kebutuhan untuk 100 M</th></tr>
+<tr><td>N</td><td>M</td><td>2</td><td>200</td></tr>
+<tr><td>P</td><td>M</td><td>3</td><td>300</td></tr>
+<tr><td>R</td><td>N</td><td>2</td><td>400</td></tr>
+<tr><td>S</td><td>N</td><td>4</td><td>800</td></tr>
+<tr><td>T</td><td>P</td><td>2</td><td>600</td></tr>
+<tr><td>U</td><td>P</td><td>4</td><td>1.200</td></tr></table>
+<div class="viz" data-viz="explode"></div>
+<div class="note warn"><b>Catatan angka slide</b>Slide menulis S = 1.200 dan T = 1.800. Angka itu <strong>tidak cocok</strong> dengan pohon di gambar yang sama (S ada di bawah N, T di bawah P). Dari pohonnya, S = 4 × 200 = 800 dan T = 2 × 300 = 600. N, P, R, dan U sudah cocok. Tanyakan ke pengajar jika di ujian muncul angka slide.</div>
+<div class="note tip"><b>Aturan explosion</b>(1) Mulai dari atas. (2) Kebutuhan komponen = kebutuhan induk × jumlah per induk. (3) Jika satu komponen dipakai di beberapa induk, jumlahkan semua. (4) Dalam MRP sungguhan, kurangi stok yang ada di setiap level sebelum turun ke level berikutnya (gross-to-net).</div>`,
+        en: `<p>Product M (level 0) is made of 2 N and 3 P (level 1). Each N is made of 2 R and 4 S; each P of 2 T and 4 U (level 2).</p>
+<div class="flow"><span>M ×100</span><span>N = 2 × 100 = 200 · P = 3 × 100 = 300</span><span>R = 2 × 200 = 400 · S = 4 × 200 = 800 · T = 2 × 300 = 600 · U = 4 × 300 = 1,200</span></div>
+<table><tr><th>Part</th><th>Parent</th><th>Per parent</th><th>Need for 100 M</th></tr>
+<tr><td>N</td><td>M</td><td>2</td><td>200</td></tr>
+<tr><td>P</td><td>M</td><td>3</td><td>300</td></tr>
+<tr><td>R</td><td>N</td><td>2</td><td>400</td></tr>
+<tr><td>S</td><td>N</td><td>4</td><td>800</td></tr>
+<tr><td>T</td><td>P</td><td>2</td><td>600</td></tr>
+<tr><td>U</td><td>P</td><td>4</td><td>1,200</td></tr></table>
+<div class="viz" data-viz="explode"></div>
+<div class="note warn"><b>A note on the slide's numbers</b>The slide shows S = 1,200 and T = 1,800. Those <strong>don't match</strong> the tree in the same picture (S sits under N, T under P). From the tree, S = 4 × 200 = 800 and T = 2 × 300 = 600. N, P, R and U match. Ask the lecturer if the slide figures appear in an exam.</div>
+<div class="note tip"><b>Explosion rules</b>(1) Start at the top. (2) Part need = parent need × quantity per parent. (3) If a part is used by several parents, add them all. (4) In real MRP, net off stock at each level before moving down (gross-to-net).</div>`
+      }
+    },
+    {
+      h: { id: "Tabel MRP: dari kebutuhan kotor ke pelepasan pesanan", en: "The MRP table: from gross requirements to order releases" },
+      p: {
+        id: `<table><tr><th>Baris</th><th>Artinya</th></tr>
+<tr><td><strong>Gross requirements</strong></td><td>Kebutuhan total per minggu (dari explosion)</td></tr>
+<tr><td><strong>Scheduled receipts</strong></td><td>Pesanan yang sudah dibuat dan akan datang</td></tr>
+<tr><td><strong>Projected available</strong></td><td>Stok di akhir minggu = stok sebelumnya + penerimaan − kebutuhan</td></tr>
+<tr><td><strong>Net requirements</strong></td><td>Kekurangan yang harus ditutup (hanya jika stok tidak cukup)</td></tr>
+<tr><td><strong>Planned order receipt</strong></td><td>Jumlah yang harus <em>datang</em> di minggu itu</td></tr>
+<tr><td><strong>Planned order release</strong></td><td>Jumlah yang harus <em>dipesan</em>, digeser mundur sebesar lead time</td></tr></table>
+<div class="formula">Net requirement = Gross − (Stok awal + Scheduled receipts), jika hasilnya positif</div>
+<div class="formula">Planned order release (minggu t) = Planned order receipt (minggu t + lead time)</div>
+<p><strong>Contoh Kimia Farma:</strong> paracetamol API, lead time 4 minggu, lot-for-lot, 50 kg per 1.000 boks; stok awal sebenarnya 3.700 kg; scheduled receipt 2.000 kg di minggu 2.</p>
+<table><tr><th>kg</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+<tr><td>Gross requirements</td><td>1.000</td><td>1.500</td><td>1.500</td><td>1.500</td><td>2.000</td><td>2.000</td><td>2.000</td><td>2.000</td></tr>
+<tr><td>Scheduled receipts</td><td></td><td>2.000</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Projected available (awal 3.700)</td><td>2.700</td><td>3.200</td><td>1.700</td><td>200</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>Net requirements</td><td></td><td></td><td></td><td></td><td>1.800</td><td>2.000</td><td>2.000</td><td>2.000</td></tr>
+<tr><td>Planned order receipt</td><td></td><td></td><td></td><td></td><td>1.800</td><td>2.000</td><td>2.000</td><td>2.000</td></tr>
+<tr><td>Planned order release</td><td><strong>1.800</strong></td><td>2.000</td><td>2.000</td><td>2.000</td><td></td><td></td><td></td><td></td></tr></table>
+<ol class="steps"><li>Minggu 1: 3.700 − 1.000 = 2.700</li>
+<li>Minggu 2: 2.700 + 2.000 − 1.500 = 3.200</li>
+<li>Minggu 3: 3.200 − 1.500 = 1.700; minggu 4: 1.700 − 1.500 = 200</li>
+<li>Minggu 5: butuh 2.000, ada 200 → kurang <strong>1.800</strong>. Harus datang minggu 5, jadi dipesan 4 minggu lebih awal: <strong>minggu 1</strong></li></ol>
+<div class="viz" data-viz="kf"></div>`,
+        en: `<table><tr><th>Row</th><th>Meaning</th></tr>
+<tr><td><strong>Gross requirements</strong></td><td>Total need per week (from the explosion)</td></tr>
+<tr><td><strong>Scheduled receipts</strong></td><td>Orders already placed and on the way</td></tr>
+<tr><td><strong>Projected available</strong></td><td>End-of-week stock = previous stock + receipts − needs</td></tr>
+<tr><td><strong>Net requirements</strong></td><td>The shortfall to cover (only if stock isn't enough)</td></tr>
+<tr><td><strong>Planned order receipt</strong></td><td>The quantity that must <em>arrive</em> that week</td></tr>
+<tr><td><strong>Planned order release</strong></td><td>The quantity to <em>order</em>, shifted back by the lead time</td></tr></table>
+<div class="formula">Net requirement = Gross − (Starting stock + Scheduled receipts), if positive</div>
+<div class="formula">Planned order release (week t) = Planned order receipt (week t + lead time)</div>
+<p><strong>Kimia Farma example:</strong> paracetamol API, 4-week lead time, lot-for-lot, 50 kg per 1,000 boxes; true starting stock 3,700 kg; a 2,000 kg scheduled receipt in week 2.</p>
+<table><tr><th>kg</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr>
+<tr><td>Gross requirements</td><td>1,000</td><td>1,500</td><td>1,500</td><td>1,500</td><td>2,000</td><td>2,000</td><td>2,000</td><td>2,000</td></tr>
+<tr><td>Scheduled receipts</td><td></td><td>2,000</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Projected available (start 3,700)</td><td>2,700</td><td>3,200</td><td>1,700</td><td>200</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>Net requirements</td><td></td><td></td><td></td><td></td><td>1,800</td><td>2,000</td><td>2,000</td><td>2,000</td></tr>
+<tr><td>Planned order receipt</td><td></td><td></td><td></td><td></td><td>1,800</td><td>2,000</td><td>2,000</td><td>2,000</td></tr>
+<tr><td>Planned order release</td><td><strong>1,800</strong></td><td>2,000</td><td>2,000</td><td>2,000</td><td></td><td></td><td></td><td></td></tr></table>
+<ol class="steps"><li>Week 1: 3,700 − 1,000 = 2,700</li>
+<li>Week 2: 2,700 + 2,000 − 1,500 = 3,200</li>
+<li>Week 3: 3,200 − 1,500 = 1,700; week 4: 1,700 − 1,500 = 200</li>
+<li>Week 5: need 2,000, have 200 → short <strong>1,800</strong>. It must arrive in week 5, so it's ordered 4 weeks earlier: <strong>week 1</strong></li></ol>
+<div class="viz" data-viz="kf"></div>`
+      }
+    },
+    {
+      h: { id: "Ukuran lot: berapa banyak dipesan sekaligus", en: "Lot sizing: how much to order at once" },
+      p: {
+        id: `<div class="grid3"><div class="card"><h4>Lot-for-lot</h4><p>Pesan tepat sebanyak kebutuhan tiap minggu. Sederhana, dan aturan yang paling umum.</p></div><div class="card yellow"><h4>Kapan gagal</h4><p>Jika setiap pesanan kena biaya setup, memesan tiap minggu jadi mahal.</p></div><div class="card"><h4>Trade-off</h4><p>Pesanan lebih jarang = biaya setup lebih kecil, tetapi lebih banyak stok menganggur di gudang.</p></div></div>
+<p>Permintaan di MRP <strong>sudah diketahui dan bergerombol</strong>, bukan rata. Jadi bukan memakai rumus, tetapi <strong>membandingkan jadwal nyata</strong>.</p>
+<p><strong>Contoh ilustratif</strong> <em>(bukan dari slide)</em>: kebutuhan bersih 6 minggu = 50, 60, 70, 60, 95, 75; biaya setup USD 47 per pesanan; biaya simpan USD 0,50 per unit per minggu (dihitung dari stok akhir minggu).</p>
+<table><tr><th>Aturan</th><th>Jadwal pesanan</th><th>Setup</th><th>Simpan</th><th>Total</th></tr>
+<tr><td>Lot-for-lot</td><td>Pesan tiap minggu</td><td>6 × 47 = 282</td><td>0</td><td><strong>282</strong></td></tr>
+<tr><td>Gabung 2 minggu</td><td>110 (m1), 130 (m3), 170 (m5)</td><td>3 × 47 = 141</td><td>(60 + 60 + 75) × 0,5 = 97,5</td><td><strong>238,5</strong></td></tr>
+<tr><td>Gabung 3 minggu</td><td>180 (m1), 230 (m4)</td><td>2 × 47 = 94</td><td>(130 + 70 + 170 + 75) × 0,5 = 222,5</td><td><strong>316,5</strong></td></tr></table>
+<div class="viz" data-viz="lot"></div>
+<div class="note tip"><b>Cara membaca</b>Menggabungkan 2 minggu menurunkan setup lebih banyak daripada tambahan biaya simpannya. Menggabungkan 3 minggu sudah kebablasan: stok menganggur terlalu banyak. Prinsipnya sama dengan EOQ (seimbangkan setup dan simpan), tetapi dihitung dengan membandingkan jadwal karena permintaannya tidak rata.</div>`,
+        en: `<div class="grid3"><div class="card"><h4>Lot-for-lot</h4><p>Order exactly what each week needs. Simple, and the most common rule.</p></div><div class="card yellow"><h4>When it fails</h4><p>If every order costs a setup fee, ordering every week gets expensive.</p></div><div class="card"><h4>The trade</h4><p>Fewer orders means less setup cost, but more stock sitting in the warehouse.</p></div></div>
+<p>Demand in MRP is <strong>known and lumpy</strong>, not smooth. So instead of a formula you <strong>compare real schedules</strong>.</p>
+<p><strong>An illustrative example</strong> <em>(not from the slides)</em>: six weeks of net need = 50, 60, 70, 60, 95, 75; setup USD 47 per order; holding USD 0.50 per unit per week (on end-of-week stock).</p>
+<table><tr><th>Rule</th><th>Order schedule</th><th>Setup</th><th>Holding</th><th>Total</th></tr>
+<tr><td>Lot-for-lot</td><td>Order every week</td><td>6 × 47 = 282</td><td>0</td><td><strong>282</strong></td></tr>
+<tr><td>Combine 2 weeks</td><td>110 (w1), 130 (w3), 170 (w5)</td><td>3 × 47 = 141</td><td>(60 + 60 + 75) × 0.5 = 97.5</td><td><strong>238.5</strong></td></tr>
+<tr><td>Combine 3 weeks</td><td>180 (w1), 230 (w4)</td><td>2 × 47 = 94</td><td>(130 + 70 + 170 + 75) × 0.5 = 222.5</td><td><strong>316.5</strong></td></tr></table>
+<div class="viz" data-viz="lot"></div>
+<div class="note tip"><b>How to read it</b>Combining 2 weeks cuts setup by more than it adds in holding. Combining 3 weeks overshoots: too much idle stock. The principle is EOQ's (balance setup and holding), but computed by comparing schedules because demand isn't smooth.</div>`
+      }
+    },
+    {
+      h: { id: "Cloud, SaaS, PaaS, IaaS: siapa mengelola apa", en: "Cloud, SaaS, PaaS, IaaS: who manages what" },
+      p: {
+        id: `<p>Bedanya hanya <strong>di mana garis batas</strong> antara kamu dan vendor.</p>
+<table><tr><th>Lapisan</th><th>On-premises</th><th>IaaS</th><th>PaaS</th><th>SaaS</th></tr>
+<tr><td>Aplikasi &amp; data</td><td>Kamu</td><td>Kamu</td><td>Kamu</td><td>Vendor</td></tr>
+<tr><td>Platform &amp; runtime</td><td>Kamu</td><td>Kamu</td><td>Vendor</td><td>Vendor</td></tr>
+<tr><td>Server &amp; storage</td><td>Kamu</td><td>Vendor</td><td>Vendor</td><td>Vendor</td></tr></table>
+<div class="note tip"><b>Cara mengingat</b>Dari kiri ke kanan, setiap langkah menyerahkan satu lapisan lagi ke vendor. Setiap lapisan yang diserahkan adalah lapisan yang <strong>tidak bisa lagi kamu ubah</strong>.</div>
+<table><tr><th></th><th>SaaS ERP</th><th>Cloud ERP sendiri</th></tr>
+<tr><td>Setup</td><td>Cepat, sedikit kustomisasi</td><td>Lebih lambat, dibuat sesuai kebutuhan</td></tr>
+<tr><td>Biaya</td><td>Rendah, bayar per pengguna</td><td>Lebih tinggi, didorong oleh perubahan</td></tr>
+<tr><td>Kontrol</td><td>Vendor yang meng-upgrade</td><td>Kamu mengendalikan setiap upgrade</td></tr>
+<tr><td>Cocok untuk</td><td>Proses standar</td><td>Model bisnis yang tidak biasa</td></tr></table>
+<p>Keduanya berjalan di luar lokasi perusahaan (off-premises); yang berbeda hanya kontrolnya. SodaStream memilih SaaS, dan menerima batas-batas yang ditentukan vendor.</p>`,
+        en: `<p>The only difference is <strong>where the line falls</strong> between you and the vendor.</p>
+<table><tr><th>Layer</th><th>On-premises</th><th>IaaS</th><th>PaaS</th><th>SaaS</th></tr>
+<tr><td>Applications &amp; data</td><td>You</td><td>You</td><td>You</td><td>Vendor</td></tr>
+<tr><td>Platform &amp; runtime</td><td>You</td><td>You</td><td>Vendor</td><td>Vendor</td></tr>
+<tr><td>Servers &amp; storage</td><td>You</td><td>Vendor</td><td>Vendor</td><td>Vendor</td></tr></table>
+<div class="note tip"><b>To remember</b>From left to right, each step hands one more layer to the vendor. Each layer handed over is a layer you <strong>can no longer change</strong>.</div>
+<table><tr><th></th><th>SaaS ERP</th><th>Your own cloud ERP</th></tr>
+<tr><td>Setup</td><td>Fast, little customisation</td><td>Slower, built to fit you</td></tr>
+<tr><td>Cost</td><td>Low, pay per user</td><td>Higher, driven by changes</td></tr>
+<tr><td>Control</td><td>The vendor upgrades it</td><td>You control every upgrade</td></tr>
+<tr><td>Best for</td><td>Standard processes</td><td>Unusual business models</td></tr></table>
+<p>Both run off-premises; only the control differs. SodaStream chose SaaS and accepted the vendor's boundaries with it.</p>`
+      }
+    },
+    {
+      h: { id: "Lima hal yang harus diingat", en: "Five things to remember" },
+      p: {
+        id: `<table><tr><th>#</th><th>Pesan</th><th>Artinya</th></tr>
+<tr><td>1</td><td><strong>Satu basis data dulu</strong></td><td>Modul kurang penting dibanding catatan bersama.</td></tr>
+<tr><td>2</td><td><strong>Integrasi menuntut keseragaman</strong></td><td>Berbagi data berarti sepakat pada definisi.</td></tr>
+<tr><td>3</td><td><strong>MRP menghitung</strong></td><td>Permintaan dependen dikalikan, tidak pernah diramal.</td></tr>
+<tr><td>4</td><td><strong>Tiga input menentukan hasilnya</strong></td><td>Jadwal, BOM, persediaan. Jaga ketiganya jujur.</td></tr>
+<tr><td>5</td><td><strong>Cloud adalah pilihan kontrol</strong></td><td>Setiap lapisan yang diserahkan adalah lapisan yang tidak bisa kamu ubah.</td></tr></table>
+<div class="note ex"><b>Benang merah tiga kasus</b>SodaStream, baterai, dan Kimia Farma sama-sama gagal di <strong>input</strong>, bukan di logika. Perbaiki apa yang masuk ke model sebelum membeli model yang lebih baik.</div>`,
+        en: `<table><tr><th>#</th><th>Message</th><th>Meaning</th></tr>
+<tr><td>1</td><td><strong>One database first</strong></td><td>The modules matter less than the shared record.</td></tr>
+<tr><td>2</td><td><strong>Integration costs uniformity</strong></td><td>Sharing data means agreeing on definitions.</td></tr>
+<tr><td>3</td><td><strong>MRP calculates</strong></td><td>Dependent demand is multiplied, never predicted.</td></tr>
+<tr><td>4</td><td><strong>Three inputs decide it</strong></td><td>Schedule, BOM, inventory. Keep them honest.</td></tr>
+<tr><td>5</td><td><strong>Cloud is a control choice</strong></td><td>Each layer handed over is a layer you can't change.</td></tr></table>
+<div class="note ex"><b>The thread through all three cases</b>SodaStream, batteries and Kimia Farma all fail on <strong>inputs</strong>, not logic. Fix what feeds the model before you buy a better one.</div>`
+      }
+    }
+  ],
+  cases: [
+    {
+      title: { id: "Kasus A — SodaStream Canada (Ivey W36207): dari Navision ke Oracle NetSuite", en: "Case A — SodaStream Canada (Ivey W36207): from Navision to Oracle NetSuite" },
+      body: {
+        id: `<div class="stats"><div><b>10</b><span>anak perusahaan pindah ke satu ERP</span></div><div><b>ke-5</b><span>urutan Kanada dalam peluncuran</span></div><div><b>2</b><span>gudang luar (3PL) yang harus disambungkan</span></div></div>
+<p><strong>Belal Tariq</strong> harus go-live paling lambat Juni 2021 dan memutuskan caranya. <strong>Kendala:</strong> bagan akun (chart of accounts) sudah ditetapkan Jerman dan Polandia. <strong>Komplikasi:</strong> picking dan pengiriman tetap di luar sistem, ditangani dua 3PL.</p>
+<p><strong>Q1: Luncurkan semua sekaligus, atau mulai dari satu fungsi?</strong> Pertimbangkan: bagan akun sudah ditetapkan, apakah Kanada punya suara? Kebiasaan lokal mana yang layak dikecualikan, dan mana yang hanya kebiasaan? Pengujian dilakukan jarak jauh; bagaimana tahu pengguna benar-benar siap?</p>
+<div class="note ex"><b>Debrief: standarkan catatan, lokalkan hanya yang dipaksa hukum</b><strong>Mulai dari keuangan:</strong> bagan akun sudah tetap dan semua transaksi dicatat di sana. Buktikan datanya benar di situ dulu.<br><strong>Izinkan sedikit pengecualian:</strong> aturan dari luar perusahaan (misalnya pajak Kanada) layak dapat pengecualian. Preferensi tim tidak.<br><strong>Tanya pengguna sejak awal:</strong> ajak bicara saat setup, latih tepat sebelum peluncuran. Keluhan yang datang terlambat berubah jadi <em>workaround</em> (jalan pintas di luar sistem).</div>
+<p><em>Kaitan teori:</em> ERP menyatukan perusahaan dengan memaksakan satu definisi. Putuskan apa yang layak dipertahankan sebelum mulai.</p>`,
+        en: `<div class="stats"><div><b>10</b><span>subsidiaries moving to one ERP</span></div><div><b>5th</b><span>Canada's place in the rollout</span></div><div><b>2</b><span>outside warehouses (3PLs) to connect</span></div></div>
+<p><strong>Belal Tariq</strong> must go live by June 2021 and decide how to get there. <strong>Constraint:</strong> the chart of accounts is already fixed by Germany and Poland. <strong>Complication:</strong> picking and shipping stay outside the system, with two 3PLs.</p>
+<p><strong>Q1: Launch everything at once, or start with one function?</strong> Consider: the chart of accounts is set; does Canada get a vote? Which local habits deserve an exception, and which are just habits? Testing is remote; how would you know users are really ready?</p>
+<div class="note ex"><b>Debrief: standardise the record, localise only what the law forces</b><strong>Start with finance:</strong> the chart of accounts is fixed and everything posts to it. Prove the data there first.<br><strong>Allow few exceptions:</strong> a rule from outside the firm (e.g. Canadian tax) earns one. A team preference doesn't.<br><strong>Ask users early:</strong> talk during setup, train just before launch. Late concerns become workarounds.</div>
+<p><em>Link to theory:</em> ERP joins the firm by forcing one definition. Decide what's worth keeping before you start.</p>`
+      }
+    },
+    {
+      title: { id: "Kasus B — Baterai isi ulang (HBS 9-720-371): merencanakan saat tidak ada yang tahu permintaannya", en: "Case B — Rechargeable batteries (HBS 9-720-371): planning when nobody knows demand" },
+      body: {
+        id: `<div class="stats"><div><b>126</b><span>GWh terjual di dunia tahun 2017</span></div><div><b>3×</b><span>selisih antar-ramalan permintaan 2030</span></div><div><b>72%</b><span>biaya sel berasal dari bahan baku</span></div></div>
+<table><tr><th>Yang mudah</th><th>Yang sulit</th></tr>
+<tr><td><strong>BOM yang bersih:</strong> pack berisi modul, modul berisi sel, sel berisi bahan. <strong>Aritmetika mudah:</strong> kalikan ke bawah, persis seperti produk M.</td><td><strong>Angka teratas goyah:</strong> permintaan sel mengikuti penjualan mobil listrik, dan tidak ada yang sepakat soal itu.</td></tr></table>
+<p><strong>Q2: Di mana MRP membantu, dan di mana ia berhenti membantu?</strong> Pertimbangkan: MRP butuh master schedule, bagaimana jika jadwalnya tebakan? Kimia baterai berubah setiap beberapa tahun, apakah itu masalah MRP? Kamu membangun pabrik besar dan permintaan ternyata rendah, apa yang sebenarnya kamu beli?</p>
+<div class="viz" data-viz="bat"></div>
+<div class="note ex"><b>Debrief: explosion hanya sebaik jadwal di atasnya</b><strong>Di bawah sel, MRP menang:</strong> bahan dikalikan dengan rapi dan lead time-nya panjang. Ini persis tugas MRP.<br><strong>Di atas sel, MRP tidak bisa membantu:</strong> MRP memakai master schedule, tidak pernah mempertanyakannya. Ketidakpastian lewat begitu saja.<br><strong>Jadi pisahkan horizon:</strong> jalankan MRP di periode yang pesanannya sudah pasti. Di luar itu, pakai skenario dan kontrak fleksibel.</div>
+<p><em>Jawaban pertanyaan lain (analisis):</em> perubahan kimia baterai adalah masalah <strong>BOM</strong> (resep berubah), bukan logika MRP; BOM harus diperbarui tiap kali kimia berganti. Pabrik besar dengan permintaan rendah berarti kamu membeli <strong>kapasitas menganggur</strong>, keputusan strategis yang tidak bisa diselesaikan MRP.</p>`,
+        en: `<div class="stats"><div><b>126</b><span>GWh sold worldwide in 2017</span></div><div><b>3×</b><span>gap between 2030 demand forecasts</span></div><div><b>72%</b><span>of cell cost is raw materials</span></div></div>
+<table><tr><th>What's easy</th><th>What's hard</th></tr>
+<tr><td><strong>A clean BOM:</strong> a pack holds modules, modules hold cells, cells hold materials. <strong>Easy arithmetic:</strong> multiply down the levels, exactly like product M.</td><td><strong>A shaky top number:</strong> cell demand follows EV sales, and nobody agrees on those.</td></tr></table>
+<p><strong>Q2: Where does MRP help, and where does it stop helping?</strong> Consider: MRP needs a master schedule; what if it's a guess? Battery chemistry changes every few years; is that an MRP problem? You build a huge plant and demand comes in low; what did you buy?</p>
+<div class="viz" data-viz="bat"></div>
+<div class="note ex"><b>Debrief: the explosion is only as good as the schedule above it</b><strong>Below the cell, MRP wins:</strong> materials multiply out cleanly and have long lead times. This is exactly its job.<br><strong>Above the cell, it can't help:</strong> it uses the master schedule; it never questions it. Uncertainty passes straight through.<br><strong>So split the horizon:</strong> run MRP where orders are committed. Beyond that, use scenarios and flexible contracts.</div>
+<p><em>The other questions (analysis):</em> a chemistry change is a <strong>BOM</strong> problem (the recipe changes), not an MRP-logic problem; the BOM must be updated whenever chemistry changes. A huge plant with low demand means you bought <strong>idle capacity</strong>, a strategic decision MRP can't solve.</p>`
+      }
+    },
+    {
+      title: { id: "Kasus C — Kimia Farma (SBM ITB OSCM-MRP-ERP-01, April 2026): 800 kg yang hilang", en: "Case C — Kimia Farma (SBM ITB OSCM-MRP-ERP-01, April 2026): the missing 800 kg" },
+      body: {
+        id: `<div class="stats"><div><b>800 kg</b><span>selisih antara ERP dan rak</span></div><div><b>10 → 5</b><span>pabrik, ditutup dalam 2–3 tahun</span></div><div><b>1.200 → 578</b><span>SKU obat yang dipertahankan</span></div></div>
+<p><strong>Rina Hapsari</strong>, VP Supply Chain Planning, punya tiga minggu sebelum rapat direksi. <strong>Pemicu:</strong> ERP mencatat 4.500 kg API paracetamol; hitung fisik menemukan hanya 3.700 kg yang bisa dipakai. MRP membaca 4.500 dan memutuskan impor berikutnya bisa ditunda.</p>
+<table><tr><th>Input MRP</th><th>Gejala di Kimia Farma</th></tr>
+<tr><td><strong>Master schedule</strong></td><td>Tender, KFTD, dan apotek masuk lewat saluran berbeda. Jadwal berubah di dalam minggu yang sama.</td></tr>
+<tr><td><strong>Bill of materials</strong></td><td>Produk sedang dipindah antarpabrik. Sebagian BOM masih salinan data pabrik lama.</td></tr>
+<tr><td><strong>Inventory record</strong></td><td>Stok karantina, mendekati kedaluwarsa, dan salah lokasi tetap terbaca sebagai stok tersedia.</td></tr></table>
+<p>Ketiga input goyah. Beri MRP tiga angka meragukan, perencana berhenti memercayai outputnya, dan itulah yang terjadi.</p>
+<table><tr><th>Pesanan minggu 1</th><th>Jika MRP percaya ERP (4.500 kg)</th><th>Jika MRP pakai hitung fisik (3.700 kg)</th></tr>
+<tr><td>Planned order release</td><td>1.000 kg</td><td>1.800 kg</td></tr></table>
+<p>Pesan angka yang lebih kecil, dan minggu 5 kurang <strong>800 kg</strong>: kesalahan catatan, tiba tepat satu lead time kemudian.</p>
+<table><tr><th>Opsi</th><th>Waktu</th><th>Isi</th><th>Kelebihan / kekurangan</th></tr>
+<tr><td><strong>A · Fix first</strong></td><td>6–9 bulan</td><td>Bersihkan catatan persediaan, validasi ulang BOM, bekukan jadwal</td><td>Termurah dan teraman, tetapi keputusan platform hanya ditunda</td></tr>
+<tr><td><strong>B · Big bang</strong></td><td>18 bulan</td><td>Satu ERP untuk seluruh grup sekaligus</td><td>Paling cepat terlihat utuh, tetapi go-live jatuh saat produk masih dipindah antarpabrik</td></tr>
+<tr><td><strong>C · Phased from the record</strong></td><td>30–36 bulan</td><td>Satu bagan akun dan item master dulu, lalu pabrik demi pabrik</td><td>Risiko tersebar, tetapi momentum dan biaya antarmuka nyata</td></tr></table>
+<p>Pertanyaan kedua: SaaS standar, atau cloud ERP kelola sendiri yang bisa menangani <em>batch genealogy</em> (riwayat batch), status rilis QC, dan FEFO (first expired, first out)?</p>
+<div class="note ex"><b>Debrief: pilih C, tetapi mulai seperti A, dan jangan pernah seperti B</b><strong>Perbaiki catatan dulu:</strong> tidak ada yang berjalan sebelum stok tersedia benar. Memperbaiki status karantina, kedaluwarsa, dan lokasi praktis tanpa biaya.<br><strong>Jangan saat pemindahan:</strong> opsi B menumpuk migrasi data, validasi GMP, dan ribuan pengguna di satu tanggal.<br><strong>Biarkan GMP menentukan pengecualian:</strong> batch genealogy, rilis QC, dan FEFO adalah kewajiban regulasi, jadi layak dikustomisasi. Preferensi tampilan layar tidak.</div>
+<p><em>Kaitan teori:</em> pelajaran yang sama dengan SodaStream dan baterai: perbaiki apa yang masuk ke model sebelum membeli model yang lebih baik.</p>`,
+        en: `<div class="stats"><div><b>800 kg</b><span>the gap between the ERP and the shelf</span></div><div><b>10 → 5</b><span>plants, closing over 2–3 years</span></div><div><b>1,200 → 578</b><span>drug SKUs kept after the cut</span></div></div>
+<p><strong>Rina Hapsari</strong>, VP Supply Chain Planning, has three weeks to the board. <strong>Trigger:</strong> the ERP says 4,500 kg of paracetamol API; the count found 3,700 kg usable. MRP read 4,500 and decided the next import could wait.</p>
+<table><tr><th>MRP input</th><th>Symptom at Kimia Farma</th></tr>
+<tr><td><strong>Master schedule</strong></td><td>Tenders, KFTD and pharmacies arrive on different channels. The schedule changes inside the week.</td></tr>
+<tr><td><strong>Bill of materials</strong></td><td>Products are moving between plants. Some BOMs are still copies of the old plant's data.</td></tr>
+<tr><td><strong>Inventory record</strong></td><td>Quarantined, near-expiry and misplaced stock all still read as on-hand.</td></tr></table>
+<p>All three inputs are shaky. Feed MRP three doubtful numbers and planners stop believing the output, which is exactly what happened.</p>
+<table><tr><th>Week-1 order</th><th>If MRP trusts the ERP (4,500 kg)</th><th>If MRP uses the real count (3,700 kg)</th></tr>
+<tr><td>Planned order release</td><td>1,000 kg</td><td>1,800 kg</td></tr></table>
+<p>Order the smaller number and week 5 is <strong>800 kg</strong> short: the record error, arriving exactly one lead time later.</p>
+<table><tr><th>Option</th><th>Time</th><th>Content</th><th>Pros / cons</th></tr>
+<tr><td><strong>A · Fix first</strong></td><td>6–9 months</td><td>Clean the inventory record, revalidate BOMs, freeze the schedule</td><td>Cheapest and safest, but the platform decision is only postponed</td></tr>
+<tr><td><strong>B · Big bang</strong></td><td>18 months</td><td>One ERP for the whole group at once</td><td>Fastest to full visibility, but go-live lands while products are still moving between plants</td></tr>
+<tr><td><strong>C · Phased from the record</strong></td><td>30–36 months</td><td>One chart of accounts and item master first, then plant by plant</td><td>Risk is spread, but momentum and interface costs are real</td></tr></table>
+<p>The second question: standard SaaS, or a self-managed cloud ERP that can carry batch genealogy, QC release status and FEFO (first expired, first out)?</p>
+<div class="note ex"><b>Debrief: choose C, but start it like A, and never like B</b><strong>Fix the record first:</strong> nothing works until on-hand is true. Quarantine, expiry and location cost almost nothing to fix.<br><strong>Not during the transfers:</strong> option B lands data migration, GMP validation and thousands of users on one date.<br><strong>Let GMP set exceptions:</strong> batch genealogy, QC release and FEFO are regulatory, so they earn customisation. A screen preference doesn't.</div>
+<p><em>Link to theory:</em> the same lesson as SodaStream and the batteries: fix what feeds the model before you buy a better one.</p>`
+      }
+    }
+  ],
+  keys: {
+    id: [
+      "ERP = satu basis data bersama untuk seluruh perusahaan; pesanan diketik sekali, semua tim membaca catatan yang sama.",
+      "Empat modul utama: finance (general ledger), manufacturing, sales & marketing, HR.",
+      "Integrasi menuntut keseragaman: semua bagian harus sepakat pada definisi yang sama.",
+      "Permintaan independen diramal (produk jadi); permintaan dependen dihitung (komponen).",
+      "Tiga input MRP: master schedule, bill of materials, inventory status. Output: planned order releases.",
+      "Input salah → jadwal yang salah dengan presisi. MRP tidak pernah mempertanyakan inputnya.",
+      "Explosion: kebutuhan komponen = kebutuhan induk × jumlah per induk, turun per level. 100 M → N 200, P 300, R 400, S 800, T 600, U 1.200 (slide menulis S 1.200, T 1.800, tidak cocok dengan pohonnya).",
+      "Tabel MRP: gross → scheduled receipts → projected available → net → planned receipt → planned release (mundur sebesar lead time).",
+      "Lot-for-lot paling umum; jika biaya setup tinggi, gabungkan pesanan sambil menimbang biaya simpan, dengan membandingkan jadwal nyata.",
+      "On-premises → IaaS → PaaS → SaaS: setiap langkah menyerahkan satu lapisan ke vendor dan mengurangi kontrol.",
+      "SaaS ERP: cepat, murah, vendor yang upgrade, cocok untuk proses standar. Cloud ERP sendiri: lambat, mahal, kontrol penuh, untuk model bisnis tidak biasa.",
+      "SodaStream: mulai dari keuangan, sedikit pengecualian (hanya yang dipaksa hukum), libatkan pengguna sejak awal.",
+      "Baterai: MRP menang di bawah sel, tidak membantu di atas sel; pisahkan horizon (MRP untuk pesanan pasti, skenario untuk sisanya).",
+      "Kimia Farma: ERP 4.500 vs fisik 3.700 → pesanan minggu 1 1.000 vs 1.800 → kurang 800 kg di minggu 5.",
+      "Kimia Farma: pilih C (bertahap dari catatan), mulai seperti A (perbaiki data), jangan B; GMP (batch genealogy, QC, FEFO) layak dikustomisasi.",
+      "Benang merah: gagal di input, bukan logika. Perbaiki yang masuk ke model sebelum membeli model lebih baik."
+    ],
+    en: [
+      "ERP = one shared database for the whole company; an order is typed once and every team reads the same record.",
+      "Four main modules: finance (general ledger), manufacturing, sales & marketing, HR.",
+      "Integration costs uniformity: every part must agree on the same definitions.",
+      "Independent demand is forecast (finished goods); dependent demand is calculated (parts).",
+      "MRP's three inputs: master schedule, bill of materials, inventory status. Output: planned order releases.",
+      "Wrong input → a precisely wrong schedule. MRP never questions its inputs.",
+      "Explosion: part need = parent need × quantity per parent, level by level. 100 M → N 200, P 300, R 400, S 800, T 600, U 1,200 (the slide shows S 1,200, T 1,800, which don't match its tree).",
+      "MRP table: gross → scheduled receipts → projected available → net → planned receipt → planned release (offset by lead time).",
+      "Lot-for-lot is most common; with high setup costs, combine orders while weighing holding cost, by comparing real schedules.",
+      "On-premises → IaaS → PaaS → SaaS: each step hands one more layer to the vendor and reduces control.",
+      "SaaS ERP: fast, cheap, vendor upgrades, for standard processes. Own cloud ERP: slower, costlier, full control, for unusual business models.",
+      "SodaStream: start with finance, few exceptions (only what the law forces), involve users early.",
+      "Batteries: MRP wins below the cell, can't help above it; split the horizon (MRP for committed orders, scenarios beyond).",
+      "Kimia Farma: ERP 4,500 vs count 3,700 → week-1 order 1,000 vs 1,800 → 800 kg short in week 5.",
+      "Kimia Farma: choose C (phased from the record), start like A (fix data), never B; GMP (batch genealogy, QC, FEFO) earns customisation.",
+      "Common thread: failure on inputs, not logic. Fix what feeds the model before buying a better one."
+    ]
+  },
+  sources: [
+    { id: "P3MD MK4 Week 14 — MRP and ERP (OSCM)", en: "P3MD MK4 Week 14 — MRP and ERP (OSCM)" },
+    { id: "Kasus: SodaStream Canada (Ivey W36207); Rechargeable Batteries (HBS 9-720-371); Kimia Farma (SBM ITB Case OSCM-MRP-ERP-01). Contoh ukuran lot adalah ilustrasi tambahan.", en: "Cases: SodaStream Canada (Ivey W36207); Rechargeable Batteries (HBS 9-720-371); Kimia Farma (SBM ITB Case OSCM-MRP-ERP-01). The lot-sizing example is an added illustration." }
+  ]
+});
+
+window.addPlus("mk4", 14, {
+  more: [],
+  charts: {
+    explode: { type: "bar", horizontal: true, title: { id: "Explosion BOM untuk 100 unit M", en: "BOM explosion for 100 units of M" },
+      labels: { id: ["N (2 per M)", "P (3 per M)", "R (2 per N)", "S (4 per N)", "T (2 per P)", "U (4 per P)"], en: ["N (2 per M)", "P (3 per M)", "R (2 per N)", "S (4 per N)", "T (2 per P)", "U (4 per P)"] },
+      x: { id: "Unit dibutuhkan", en: "Units needed" },
+      series: [{ name: { id: "Kebutuhan", en: "Need" }, data: [200, 300, 400, 800, 600, 1200], colors: ["mk4", "mk4", "mk2", "mk2", "mk3", "mk3"] }],
+      cap: { id: "Level 1 (N, P) dikalikan dari M; level 2 dikalikan dari induknya masing-masing.", en: "Level 1 (N, P) multiplies from M; level 2 multiplies from each part's own parent." } },
+    kf: { type: "bar", title: { id: "Kimia Farma: stok proyeksi per minggu (kg), catatan ERP vs hitung fisik", en: "Kimia Farma: projected stock by week (kg), ERP record vs physical count" },
+      labels: { id: ["Mg 1", "Mg 2", "Mg 3", "Mg 4", "Mg 5"], en: ["W1", "W2", "W3", "W4", "W5"] },
+      y: { id: "kg", en: "kg" },
+      series: [{ name: { id: "Menurut ERP (awal 4.500)", en: "Per the ERP (start 4,500)" }, data: [3500, 4000, 2500, 1000, -1000], color: "mk4" }, { name: { id: "Menurut hitung fisik (awal 3.700)", en: "Per the count (start 3,700)" }, data: [2700, 3200, 1700, 200, -1800], color: "bad" }],
+      cap: { id: "Sebelum pesanan baru tiba. Kekurangan minggu 5: 1.000 kg (ERP) vs 1.800 kg (nyata) → jika memesan 1.000, kurang 800 kg.", en: "Before new orders arrive. Week-5 shortfall: 1,000 kg (ERP) vs 1,800 kg (real) → order 1,000 and you're 800 kg short." } },
+    lot: { type: "bar", stacked: true, title: { id: "Biaya ukuran lot, 6 minggu (USD, contoh ilustratif)", en: "Lot-sizing cost, 6 weeks (USD, illustrative)" },
+      labels: { id: ["Lot-for-lot", "Gabung 2 minggu", "Gabung 3 minggu"], en: ["Lot-for-lot", "Combine 2 weeks", "Combine 3 weeks"] },
+      y: { id: "USD", en: "USD" },
+      series: [{ name: { id: "Setup", en: "Setup" }, data: [282, 141, 94], color: "mk4", stack: "s" }, { name: { id: "Simpan", en: "Holding" }, data: [0, 97.5, 222.5], color: "mk3", stack: "s" }],
+      cap: { id: "Gabung 2 minggu paling murah (238,5). Terlalu sering atau terlalu jarang sama-sama mahal.", en: "Combining 2 weeks is cheapest (238.5). Ordering too often or too rarely both cost more." } },
+    bat: { type: "bar", title: { id: "Baterai: angka teratas tidak pasti, aritmetika di bawahnya pasti (ilustratif)", en: "Batteries: the top number is uncertain, the arithmetic below is exact (illustrative)" },
+      labels: { id: ["Ramalan rendah", "Ramalan menengah", "Ramalan tinggi (3×)"], en: ["Low forecast", "Mid forecast", "High forecast (3×)"] },
+      y: { id: "Kebutuhan relatif (rendah = 1)", en: "Relative need (low = 1)" }, yMin: 0,
+      series: [{ name: { id: "Permintaan sel (master schedule)", en: "Cell demand (master schedule)" }, data: [1, 2, 3], color: "mk4" }, { name: { id: "Kebutuhan bahan (hasil explosion)", en: "Material need (explosion result)" }, data: [1, 2, 3], color: "mk2" }],
+      cap: { id: "Explosion menyalin ketidakpastian dari atas tanpa mengubahnya: jika jadwal salah 3×, kebutuhan bahan juga salah 3×.", en: "The explosion copies the uncertainty from above unchanged: if the schedule is off 3×, material needs are off 3×." } }
+  },
+  quiz: [
+    { q: { id: "Ide inti ERP adalah…", en: "The core idea of ERP is…" },
+      o: { id: ["Lima sistem terpisah yang lebih cepat", "Satu basis data bersama yang dibaca semua bagian", "Software akuntansi saja", "Mengganti semua karyawan dengan robot"], en: ["Five faster separate systems", "One shared database every part reads", "Accounting software only", "Replacing staff with robots"] }, a: 1,
+      e: { id: "Ubah satu angka di satu tempat, semua orang melihatnya.", en: "Change a number in one place and everyone sees it." } },
+    { q: { id: "Modul ERP tempat semua transaksi akhirnya dicatat adalah…", en: "The ERP module where everything finally posts is…" },
+      o: { id: ["Sales", "Manufacturing", "Finance (general ledger)", "HR"], en: ["Sales", "Manufacturing", "Finance (general ledger)", "HR"] }, a: 2,
+      e: { id: "Buku besar adalah tujuan akhir semua transaksi.", en: "The general ledger is where every transaction ends up." } },
+    { q: { id: "\"Integrasi menuntut keseragaman\" berarti…", en: "\"Integration costs uniformity\" means…" },
+      o: { id: ["ERP selalu murah", "Berbagi data mengharuskan semua bagian sepakat pada definisi yang sama", "Setiap tim boleh punya definisi sendiri", "Data tidak perlu dibagi"], en: ["ERP is always cheap", "Sharing data requires everyone to agree on definitions", "Each team keeps its own definitions", "Data needn't be shared"] }, a: 1,
+      e: { id: "ERP menyatukan perusahaan dengan memaksakan satu definisi.", en: "ERP joins the firm by forcing one definition." } },
+    { q: { id: "Ban untuk pabrik mobil termasuk permintaan…", en: "Tyres for a car plant are…" },
+      o: { id: ["Independen, harus diramal", "Dependen, bisa dihitung dari jadwal mobil", "Musiman", "Acak"], en: ["Independent, must be forecast", "Dependent, calculated from the car schedule", "Seasonal", "Random"] }, a: 1,
+      e: { id: "1 mobil = 4 ban; 5 mobil = 20 ban.", en: "1 car = 4 tyres; 5 cars = 20." } },
+    { q: { id: "Yang BUKAN input MRP adalah…", en: "Which is NOT an MRP input?" },
+      o: { id: ["Master schedule", "Bill of materials", "Status persediaan", "Ramalan permintaan komponen"], en: ["Master schedule", "Bill of materials", "Inventory status", "A component demand forecast"] }, a: 3,
+      e: { id: "Permintaan komponen dihitung, tidak diramal.", en: "Component demand is calculated, not forecast." } },
+    { q: { id: "Output utama MRP adalah…", en: "MRP's main output is…" },
+      o: { id: ["Laporan laba rugi", "Planned order releases: apa yang dipesan, berapa, dan kapan mulai", "Ramalan penjualan", "Daftar pelanggan"], en: ["An income statement", "Planned order releases: what, how many, and when to start", "A sales forecast", "A customer list"] }, a: 1,
+      e: { id: "MRP mengubah rencana produksi menjadi pesanan.", en: "MRP turns a build plan into orders." } },
+    { q: { id: "M butuh 3 P; P butuh 4 U. Untuk 100 M, kebutuhan U adalah…", en: "M needs 3 P; P needs 4 U. For 100 M, U needed is…" },
+      o: { id: ["400", "700", "1.200", "300"], en: ["400", "700", "1,200", "300"] }, a: 2,
+      e: { id: "P = 300; U = 4 × 300 = 1.200.", en: "P = 300; U = 4 × 300 = 1,200." } },
+    { q: { id: "M butuh 2 N; N butuh 4 S. Untuk 100 M, kebutuhan S menurut pohon BOM adalah…", en: "M needs 2 N; N needs 4 S. For 100 M, S needed per the BOM tree is…" },
+      o: { id: ["400", "800", "1.200", "1.800"], en: ["400", "800", "1,200", "1,800"] }, a: 1,
+      e: { id: "N = 200; S = 4 × 200 = 800 (slide menulis 1.200, tidak cocok dengan pohonnya).", en: "N = 200; S = 4 × 200 = 800 (the slide shows 1,200, which doesn't match its tree)." } },
+    { q: { id: "Stok awal 3.700, kebutuhan minggu 1 = 1.000, scheduled receipt minggu 2 = 2.000, kebutuhan minggu 2 = 1.500. Projected available akhir minggu 2…", en: "Start 3,700, week-1 need 1,000, week-2 scheduled receipt 2,000, week-2 need 1,500. Projected available end of week 2…" },
+      o: { id: ["2.700", "3.200", "1.200", "4.200"], en: ["2,700", "3,200", "1,200", "4,200"] }, a: 1,
+      e: { id: "3.700 − 1.000 = 2.700; 2.700 + 2.000 − 1.500 = 3.200.", en: "3,700 − 1,000 = 2,700; 2,700 + 2,000 − 1,500 = 3,200." } },
+    { q: { id: "Planned order receipt 1.800 di minggu 5 dengan lead time 4 minggu. Planned order release-nya di…", en: "A 1,800 planned order receipt in week 5 with a 4-week lead time is released in…" },
+      o: { id: ["Minggu 9", "Minggu 5", "Minggu 1", "Minggu 4"], en: ["Week 9", "Week 5", "Week 1", "Week 4"] }, a: 2,
+      e: { id: "Mundur sebesar lead time: 5 − 4 = 1.", en: "Offset by the lead time: 5 − 4 = 1." } },
+    { q: { id: "Kimia Farma: jika MRP percaya ERP (4.500 kg), pesanan minggu 1 adalah 1.000 kg. Jika memakai hitung fisik (3.700 kg)…", en: "Kimia Farma: trusting the ERP (4,500 kg) gives a week-1 order of 1,000 kg. Using the count (3,700 kg)…" },
+      o: { id: ["200 kg", "1.000 kg", "1.800 kg", "2.000 kg"], en: ["200 kg", "1,000 kg", "1,800 kg", "2,000 kg"] }, a: 2,
+      e: { id: "Selisih 800 kg tiba sebagai kekurangan tepat satu lead time kemudian.", en: "The 800 kg gap arrives as a shortage exactly one lead time later." } },
+    { q: { id: "Kenapa ukuran lot di MRP dihitung dengan membandingkan jadwal, bukan rumus EOQ?", en: "Why is MRP lot size found by comparing schedules rather than the EOQ formula?" },
+      o: { id: ["Karena EOQ terlalu rumit", "Karena permintaannya diketahui dan bergerombol, tidak rata", "Karena biaya setup nol", "Karena tidak ada biaya simpan"], en: ["EOQ is too complex", "Demand is known and lumpy, not smooth", "Setup cost is zero", "There's no holding cost"] }, a: 1,
+      e: { id: "EOQ mengasumsikan permintaan rata.", en: "EOQ assumes smooth demand." } },
+    { q: { id: "Kapan lot-for-lot menjadi mahal?", en: "When does lot-for-lot get expensive?" },
+      o: { id: ["Saat biaya simpan tinggi", "Saat setiap pesanan kena biaya setup tinggi", "Saat lead time pendek", "Saat permintaan nol"], en: ["When holding cost is high", "When every order carries a high setup cost", "When lead time is short", "When demand is zero"] }, a: 1,
+      e: { id: "Memesan tiap minggu berarti setup tiap minggu.", en: "Ordering every week means a setup every week." } },
+    { q: { id: "Di model PaaS, lapisan yang masih dikelola perusahaan adalah…", en: "Under PaaS, the layer the company still manages is…" },
+      o: { id: ["Semua lapisan", "Aplikasi & data", "Server & storage", "Tidak ada"], en: ["All layers", "Applications & data", "Servers & storage", "None"] }, a: 1,
+      e: { id: "IaaS: kamu kelola aplikasi + platform; PaaS: aplikasi saja; SaaS: tidak ada.", en: "IaaS: you manage apps + platform; PaaS: apps only; SaaS: none." } },
+    { q: { id: "Perusahaan dengan model bisnis tidak biasa yang ingin mengendalikan setiap upgrade sebaiknya memilih…", en: "A firm with an unusual business model wanting to control every upgrade should choose…" },
+      o: { id: ["SaaS ERP", "Cloud ERP sendiri", "Spreadsheet", "Lima sistem terpisah"], en: ["SaaS ERP", "Its own cloud ERP", "Spreadsheets", "Five separate systems"] }, a: 1,
+      e: { id: "Lebih lambat dan mahal, tetapi dibuat sesuai kebutuhan.", en: "Slower and costlier, but built to fit." } },
+    { q: { id: "SodaStream Canada sebaiknya memulai ERP dari…", en: "SodaStream Canada should start the ERP with…" },
+      o: { id: ["Gudang 3PL", "Keuangan, karena bagan akun sudah tetap", "HR", "Semua sekaligus tanpa uji"], en: ["The 3PL warehouses", "Finance, because the chart of accounts is fixed", "HR", "Everything at once untested"] }, a: 1,
+      e: { id: "Buktikan datanya benar di tempat semua transaksi bermuara.", en: "Prove the data where everything posts." } },
+    { q: { id: "Pengecualian dari standar ERP yang layak diberikan adalah…", en: "An exception from the ERP standard that's worth granting is…" },
+      o: { id: ["Tampilan layar favorit tim", "Aturan dari luar perusahaan, misalnya hukum pajak atau GMP", "Kebiasaan lama", "Nama laporan"], en: ["A team's favourite screen", "A rule from outside the firm, e.g. tax law or GMP", "An old habit", "Report names"] }, a: 1,
+      e: { id: "Preferensi tim tidak layak dapat pengecualian.", en: "Team preferences don't earn exceptions." } },
+    { q: { id: "Di kasus baterai, MRP paling berguna…", en: "In the battery case, MRP is most useful…" },
+      o: { id: ["Untuk meramal penjualan mobil listrik", "Di bawah level sel: menghitung bahan dengan lead time panjang", "Untuk memilih kimia baterai", "Untuk menentukan ukuran pabrik"], en: ["To forecast EV sales", "Below the cell: computing long-lead-time materials", "To choose a chemistry", "To size the plant"] }, a: 1,
+      e: { id: "Di atas sel, ketidakpastian lewat begitu saja.", en: "Above the cell, uncertainty passes straight through." } },
+    { q: { id: "\"Pisahkan horizon\" dalam kasus baterai berarti…", en: "\"Split the horizon\" in the battery case means…" },
+      o: { id: ["Hentikan MRP", "Jalankan MRP untuk pesanan yang sudah pasti; pakai skenario dan kontrak fleksibel di luarnya", "Ramal lebih teliti", "Bangun pabrik sebesar mungkin"], en: ["Stop MRP", "Run MRP for committed orders; use scenarios and flexible contracts beyond", "Forecast harder", "Build the biggest plant possible"] }, a: 1,
+      e: { id: "MRP memakai master schedule, tidak pernah mempertanyakannya.", en: "MRP uses the master schedule; it never questions it." } },
+    { q: { id: "Di Kimia Farma, stok karantina dan mendekati kedaluwarsa yang terbaca sebagai stok tersedia adalah masalah input…", en: "At Kimia Farma, quarantined and near-expiry stock read as on-hand is a problem with…" },
+      o: { id: ["Master schedule", "Bill of materials", "Inventory record", "Lead time"], en: ["The master schedule", "The bill of materials", "The inventory record", "Lead time"] }, a: 2,
+      e: { id: "BOM bermasalah karena salinan data pabrik lama; jadwal karena saluran berbeda.", en: "BOMs suffer from old-plant copies; the schedule from multiple channels." } },
+    { q: { id: "Rekomendasi debrief untuk Kimia Farma adalah…", en: "The debrief recommendation for Kimia Farma is…" },
+      o: { id: ["B: big bang 18 bulan", "A saja, lalu berhenti", "C, tetapi dimulai seperti A (perbaiki catatan), dan jangan seperti B", "Tidak memakai ERP"], en: ["B: an 18-month big bang", "A only, then stop", "C, but start it like A (fix the record) and never like B", "No ERP at all"] }, a: 2,
+      e: { id: "B menumpuk migrasi, validasi GMP, dan ribuan pengguna di satu tanggal saat produk masih dipindah.", en: "B lands migration, GMP validation and thousands of users on one date mid-transfer." } }
+  ]
+});
+
+window.addSoal("mk4", 14, [
+  { lvl: 1, t: { id: "Explosion BOM", en: "BOM explosion" },
+    q: { id: `<p>Produk M = 2 N + 3 P. N = 2 R + 4 S. P = 2 T + 4 U. Hitung kebutuhan semua komponen untuk 100 M. Lalu: jika stok N yang ada 50 unit dan stok P 0, berapa kebutuhan bersih R dan S?</p>`, en: `<p>Product M = 2 N + 3 P. N = 2 R + 4 S. P = 2 T + 4 U. Compute every part's need for 100 M. Then: with 50 N already in stock and no P, what are the net needs for R and S?</p>` },
+    steps: ST({ id: ["N = 2 × 100 = 200; P = 3 × 100 = 300", "R = 2 × 200 = 400; S = 4 × 200 = 800; T = 2 × 300 = 600; U = 4 × 300 = 1.200", "Dengan stok N 50: N bersih = 200 − 50 = 150", "R = 2 × 150 = 300; S = 4 × 150 = 600 (stok dikurangi sebelum turun level)"], en: ["N = 2 × 100 = 200; P = 3 × 100 = 300", "R = 2 × 200 = 400; S = 4 × 200 = 800; T = 2 × 300 = 600; U = 4 × 300 = 1,200", "With 50 N in stock: net N = 200 − 50 = 150", "R = 2 × 150 = 300; S = 4 × 150 = 600 (net off stock before going down a level)"] }),
+    ans: { id: "Kotor: N 200, P 300, R 400, S 800, T 600, U 1.200. Dengan stok N 50: R 300, S 600.", en: "Gross: N 200, P 300, R 400, S 800, T 600, U 1,200. With 50 N in stock: R 300, S 600." } },
+  { lvl: 2, t: { id: "Tabel MRP Kimia Farma", en: "The Kimia Farma MRP table" },
+    q: { id: `<p>Paracetamol API, lead time 4 minggu, lot-for-lot. Kebutuhan minggu 1–8: 1.000, 1.500, 1.500, 1.500, 2.000, 2.000, 2.000, 2.000. Scheduled receipt 2.000 di minggu 2. Hitung planned order release minggu 1 jika stok awal (a) 4.500 kg (ERP) dan (b) 3.700 kg (fisik).</p>`, en: `<p>Paracetamol API, 4-week lead time, lot-for-lot. Weeks 1–8 needs: 1,000, 1,500, 1,500, 1,500, 2,000, 2,000, 2,000, 2,000. A 2,000 scheduled receipt in week 2. Compute the week-1 planned release with starting stock (a) 4,500 kg (ERP) and (b) 3,700 kg (count).</p>` },
+    steps: ST({ id: ["(a) 4.500 − 1.000 = 3.500 → + 2.000 − 1.500 = 4.000 → 2.500 → 1.000 (akhir minggu 4)", "Minggu 5 butuh 2.000, ada 1.000 → net 1.000 → dilepas minggu 1: <b>1.000 kg</b>", "(b) 3.700 − 1.000 = 2.700 → 3.200 → 1.700 → 200 (akhir minggu 4)", "Minggu 5 butuh 2.000, ada 200 → net 1.800 → dilepas minggu 1: <b>1.800 kg</b>", "Selisih 800 kg = selisih catatan (4.500 − 3.700), muncul sebagai kekurangan di minggu 5"], en: ["(a) 4,500 − 1,000 = 3,500 → + 2,000 − 1,500 = 4,000 → 2,500 → 1,000 (end of week 4)", "Week 5 needs 2,000, has 1,000 → net 1,000 → released week 1: <b>1,000 kg</b>", "(b) 3,700 − 1,000 = 2,700 → 3,200 → 1,700 → 200 (end of week 4)", "Week 5 needs 2,000, has 200 → net 1,800 → released week 1: <b>1,800 kg</b>", "The 800 kg gap = the record gap (4,500 − 3,700), surfacing as a week-5 shortage"] }),
+    ans: { id: "(a) 1.000 kg; (b) 1.800 kg. Memesan 1.000 → kurang 800 kg di minggu 5.", en: "(a) 1,000 kg; (b) 1,800 kg. Ordering 1,000 → 800 kg short in week 5." } },
+  { lvl: 2, t: { id: "Gross-to-net dengan lead time", en: "Gross-to-net with lead time" },
+    q: { id: `<p>Komponen K: stok awal 120, lead time 2 minggu, lot-for-lot. Kebutuhan kotor minggu 1–6: 40, 60, 80, 50, 90, 70. Scheduled receipt 50 di minggu 3. Susun projected available, net requirements, dan planned order release.</p>`, en: `<p>Part K: start 120, 2-week lead time, lot-for-lot. Gross needs weeks 1–6: 40, 60, 80, 50, 90, 70. A 50-unit scheduled receipt in week 3. Build projected available, net requirements and planned order releases.</p>` },
+    steps: ST({ id: ["M1: 120 − 40 = 80; M2: 80 − 60 = 20", "M3: 20 + 50 − 80 = −10 → net 10, stok 0", "M4: net 50; M5: net 90; M6: net 70", "Planned receipt: m3 10, m4 50, m5 90, m6 70", "Release (mundur 2 minggu): m1 10, m2 50, m3 90, m4 70"], en: ["W1: 120 − 40 = 80; W2: 80 − 60 = 20", "W3: 20 + 50 − 80 = −10 → net 10, stock 0", "W4: net 50; W5: net 90; W6: net 70", "Planned receipts: w3 10, w4 50, w5 90, w6 70", "Releases (back 2 weeks): w1 10, w2 50, w3 90, w4 70"] }),
+    ans: { id: "Release: minggu 1 = 10, minggu 2 = 50, minggu 3 = 90, minggu 4 = 70.", en: "Releases: week 1 = 10, week 2 = 50, week 3 = 90, week 4 = 70." } },
+  { lvl: 3, t: { id: "Membandingkan aturan ukuran lot", en: "Comparing lot-sizing rules" },
+    q: { id: `<p>Kebutuhan bersih 6 minggu: 50, 60, 70, 60, 95, 75. Setup USD 47 per pesanan, simpan USD 0,50 per unit per minggu (dari stok akhir minggu). Bandingkan lot-for-lot, gabung 2 minggu, dan gabung 3 minggu. Mana termurah? Pada biaya setup berapa lot-for-lot menyamai gabung 2 minggu?</p>`, en: `<p>Net needs for 6 weeks: 50, 60, 70, 60, 95, 75. Setup USD 47 per order, holding USD 0.50 per unit per week (end-of-week stock). Compare lot-for-lot, combine 2 weeks and combine 3 weeks. Which is cheapest? At what setup cost does lot-for-lot tie with combining 2 weeks?</p>` },
+    steps: ST({ id: ["Lot-for-lot: 6 × 47 = 282; simpan 0", "Gabung 2: pesan 110, 130, 170 → setup 141; sisa akhir minggu 60, 60, 75 → simpan 97,5 → 238,5", "Gabung 3: pesan 180, 230 → setup 94; sisa 130, 70, 170, 75 → simpan 222,5 → 316,5", "Impas: 6S = 3S + 97,5 → 3S = 97,5 → S = 32,5"], en: ["Lot-for-lot: 6 × 47 = 282; holding 0", "Combine 2: order 110, 130, 170 → setup 141; leftovers 60, 60, 75 → holding 97.5 → 238.5", "Combine 3: order 180, 230 → setup 94; leftovers 130, 70, 170, 75 → holding 222.5 → 316.5", "Tie: 6S = 3S + 97.5 → 3S = 97.5 → S = 32.5"] }),
+    ans: { id: "Gabung 2 minggu termurah (238,5). Jika setup di bawah USD 32,5, lot-for-lot lebih murah.", en: "Combining 2 weeks is cheapest (238.5). With setup below USD 32.5, lot-for-lot is cheaper." } }
+]);
+})();
+
+(function(){
+function ST(o){return o.id.map(function(x,i){return {id:x,en:o.en[i]}})}
+function rng(n,f){var a=[];for(var i=0;i<n;i++)a.push(Math.round(f(i)*100)/100);return a}
+var T=rng(13,function(i){return i});
+var expo=rng(13,function(t){return 100*Math.pow(1.08,t)});
+var goal=rng(13,function(t){return 100*(1-Math.exp(-t/2.5))});
+var osc=rng(13,function(t){return 60+25*Math.sin(t*Math.PI/4)});
+var scurve=rng(13,function(t){return 100/(1+Math.exp(-(t-6)/1.3))});
+var weeks=["1","2","3","4","5","6","7","8","9","10","11","12","13","14"];
+var antB=[5,5,6,5,6,5,6,5,6,5,6,5,4,0];
+var grB=[8,15,22,29,35,40,44,46,46,44,40,35,30,26];
+var antG=[70,72,74,75,77,78,79,80,81,82,82,83,84,85];
+var grG=[72,73,73,72,72,71,70,66,61,56,52,49,47,46];
+window.addWeek("mk5", {
+  n: 14,
+  title: { id: "Systems Thinking: Feedback dan Causal Loop Diagram", en: "Systems Thinking: Feedback and Causal Loop Diagrams" },
+  summary: {
+    id: "Minggu ini membahas cara melihat struktur di balik masalah: feedback loop dan causal loop diagram (CLD). Dimulai dari contoh mengisi gelas air (mata → tangan → keran → aliran → tinggi air), lalu notasi CLD: variabel, panah (causal link), dan tanda + atau −, termasuk variabel konstan. Loop dibedakan menjadi reinforcing (R, memperkuat) dan balancing (B, menyeimbangkan), dan setiap struktur menghasilkan pola perilaku khas: tumbuh eksponensial (tabungan berbunga), mendekati target (gelas air), berosilasi karena delay (kualitas layanan), dan kurva S (pertumbuhan produk baru). Kasus utamanya membangun CLD langkah demi langkah untuk mengelola beban kuliah demi IPK (Sterman, Business Dynamics bab 5): strategi semut vs belalang, enam variabel kunci, tiga loop balancing (B1–B3), dan dua loop reinforcing yang berbahaya: R1 Burnout dan R2 Too tired to think.",
+    en: "This week covers how to see the structure behind a problem: feedback loops and causal loop diagrams (CLDs). It starts with filling a glass of water (eye → hand → faucet → flow → water level), then CLD notation: variables, arrows (causal links) and + or − signs, including constants. Loops are reinforcing (R) or balancing (B), and each structure produces a typical behaviour pattern: exponential growth (a savings account), goal-seeking (the glass), oscillation from delays (service quality) and S-shaped growth (a new product). The main case builds a CLD step by step for managing a student workload to improve GPA (Sterman, Business Dynamics ch. 5): the ant vs grasshopper strategies, six key variables, three balancing loops (B1–B3) and two dangerous reinforcing loops: R1 Burnout and R2 Too tired to think."
+  },
+  sections: [
+    {
+      h: { id: "Masalah sederhana: mengisi gelas air", en: "A simple problem: filling a glass of water" },
+      p: {
+        id: `<p>Mengisi gelas air <strong>bukan</strong> hanya soal air mengalir ke dalam gelas. Ada <strong>kendali</strong> atas berapa banyak air yang masuk.</p>
+<div class="flow"><span>Mata melihat tinggi air</span><span>Informasi ke otak (kebijakan kendali)</span><span>Tangan memutar keran</span><span>Aliran air berubah</span><span>Tinggi air berubah</span><span>Mata melihat lagi…</span></div>
+<p><strong>Ceritanya, langkah demi langkah:</strong></p>
+<ol class="steps"><li><strong>Gap</strong> = tinggi air yang diinginkan − tinggi air sekarang.</li>
+<li><strong>Posisi keran:</strong> jika gap besar, keran dibuka lebih lebar…</li>
+<li><strong>Aliran air:</strong> …aliran air bertambah…</li>
+<li><strong>Tinggi air:</strong> …dan tinggi air di gelas naik. Gap mengecil, keran mulai ditutup.</li></ol>
+<div class="note tip"><b>Pelajarannya</b>Kendali itu adalah <strong>feedback loop</strong> (lingkaran umpan balik) dari tinggi air → mata → tangan → keran → aliran air → kembali ke tinggi air. Lingkaran tertutup seperti ini mengendalikan semua tindakan, di mana saja: dari menyetir mobil sampai mengatur stok gudang.</div>`,
+        en: `<p>Filling a glass of water is <strong>not</strong> merely water flowing into the glass. There is a <strong>control</strong> of how much water goes in.</p>
+<div class="flow"><span>The eye sees the water level</span><span>Information to the brain (control policy)</span><span>The hand turns the faucet</span><span>Water flow changes</span><span>The level changes</span><span>The eye looks again…</span></div>
+<p><strong>The story, step by step:</strong></p>
+<ol class="steps"><li><strong>Gap</strong> = desired water level − current water level.</li>
+<li><strong>Faucet position:</strong> if the gap is big, the faucet is opened further…</li>
+<li><strong>Water flow:</strong> …the water flow increases…</li>
+<li><strong>Water level:</strong> …and the level in the glass rises. The gap shrinks and the faucet starts to close.</li></ol>
+<div class="note tip"><b>The lesson</b>That control is a <strong>feedback loop</strong> from water level → eye → hand → faucet → water flow → back to the level. Such closed loops control all action everywhere: from driving a car to managing warehouse stock.</div>`
+      }
+    },
+    {
+      h: { id: "Apa itu causal loop diagram, dan notasinya", en: "What a causal loop diagram is, and its notation" },
+      p: {
+        id: `<p><strong>Causal loop diagram (CLD)</strong> = notasi grafis untuk menggambarkan struktur sistem, agar kita lebih paham struktur yang <em>menyebabkan</em> pola perilaku.</p>
+<p>Ide dasarnya: menunjukkan pengaruh satu hal pada hal lain, yaitu bagaimana sesuatu membuat hal lain berubah. Hanya ada <strong>dua cara</strong> hal 1 memengaruhi hal 2:</p>
+<div class="vs"><div><h4>Link positif (+)</h4>Panah dari A ke B positif jika (a) A <strong>menambah</strong> B, atau (b) perubahan A menghasilkan perubahan B <strong>searah</strong>.<br><em>Contoh:</em> Penjualan → Pendapatan (+). Penjualan menambah pendapatan. Walau penjualan turun, ia tetap menambah pendapatan, hanya lebih lambat.</div><i>vs</i><div><h4>Link negatif (−)</h4>Panah dari A ke B negatif jika (a) A <strong>mengurangi</strong> B, atau (b) perubahan A menghasilkan perubahan B <strong>berlawanan arah</strong>.<br><em>Contoh:</em> Penjualan produk → Persediaan barang jadi (−). Penjualan mengurangi stok. Jika penjualan naik, stok berkurang lebih banyak.</div></div>
+<p>Jadi CLD terdiri dari <strong>elemen</strong> (variabel), <strong>panah</strong> yang menghubungkannya (causal link), dan <strong>tanda</strong> + atau − di setiap panah.</p>
+<div class="note tip"><b>Konstanta dalam diagram</b>Sebagian elemen dianggap tetap dalam konteks yang dibahas, sehingga tidak diberi tanda + atau −. Contoh: Resources berinteraksi dengan Productivity untuk menambah Persediaan barang jadi. Resources adalah konstanta: tidak menambah, tidak mengurangi, ia "hanya ada", seperti <strong>katalis</strong>. Jika produktivitas naik, ia bersama resources menambah stok lebih banyak; jika turun, tetap menambah, hanya lebih lambat.</div>
+<div class="note warn"><b>Tips menamai variabel</b> <em>(tambahan, dari praktik system dynamics)</em> (1) Pakai kata benda yang bisa naik atau turun ("Tinggi air", "Beban tugas"), bukan kata kerja atau "kenaikan…". (2) Usahakan nama berarti positif ("Energi", bukan "Kelelahan") agar tanda mudah dibaca. (3) Jika ada jeda waktu yang penting, beri tanda delay (<strong>||</strong>) pada panahnya.</div>`,
+        en: `<p>A <strong>causal loop diagram (CLD)</strong> = a graphical notation for representing system structure, so we better understand the structure that <em>causes</em> the patterns of behaviour.</p>
+<p>The basic idea: show the influence one thing has on another, i.e. how things make other things change. There are only <strong>two ways</strong> thing 1 can influence thing 2:</p>
+<div class="vs"><div><h4>Positive link (+)</h4>A link from A to B is positive if (a) A <strong>adds to</strong> B, or (b) a change in A produces a change in B in the <strong>same direction</strong>.<br><em>Example:</em> Sales → Revenue (+). Sales add to revenue. Even if sales fall, they still add to revenue, just more slowly.</div><i>vs</i><div><h4>Negative link (−)</h4>A link from A to B is negative if (a) A <strong>subtracts from</strong> B, or (b) a change in A produces a change in B in the <strong>opposite direction</strong>.<br><em>Example:</em> Product sales → Finished goods inventory (−). Sales subtract from stock. If sales rise, they subtract even more.</div></div>
+<p>So a CLD has <strong>elements</strong> (variables), <strong>arrows</strong> linking them (causal links) and a <strong>sign</strong>, + or −, on each arrow.</p>
+<div class="note tip"><b>Constants in a diagram</b>Some items are held constant in the context being considered, so they carry no + or −. Example: Resources interacts with Productivity to add to Finished goods inventory. Resources is a constant: it neither adds nor subtracts, it just is, like a <strong>catalyst</strong>. If productivity rises, it works with resources to add more stock; if it falls, it still adds, just less readily.</div>
+<div class="note warn"><b>Naming tips</b> <em>(added, from system dynamics practice)</em> (1) Use nouns that can go up or down ("Water level", "Workload"), not verbs or "increase in…". (2) Prefer positively worded names ("Energy", not "Fatigue") so signs read easily. (3) Mark important time lags on the arrow with a delay sign (<strong>||</strong>).</div>`
+      }
+    },
+    {
+      h: { id: "Polaritas loop: reinforcing (R) dan balancing (B)", en: "Loop polarity: reinforcing (R) and balancing (B)" },
+      p: {
+        id: `<p>Ada tiga hal yang dibaca di CLD:</p>
+<table><tr><th>Yang dibaca</th><th>Artinya</th></tr>
+<tr><td><strong>Arah panah</strong></td><td>Arah sebab-akibat sebuah link</td></tr>
+<tr><td><strong>Tanda di link</strong></td><td>Apakah kedua ujung bergerak searah (+) atau berlawanan (−)</td></tr>
+<tr><td><strong>Tanda di loop</strong></td><td>Apakah loop itu feedback positif (R) atau negatif (B)</td></tr></table>
+<div class="vs"><div><h4>Reinforcing loop — R (+)</h4>Perubahan berputar dan <strong>memperbesar dirinya sendiri</strong>. Bisa tumbuh makin cepat (lingkaran baik) atau runtuh makin cepat (lingkaran setan).</div><i>vs</i><div><h4>Balancing loop — B (−)</h4>Perubahan berputar dan <strong>melawan dirinya sendiri</strong>, membawa sistem ke target atau keseimbangan.</div></div>
+<div class="formula">Hitung link negatif di sepanjang loop: genap (termasuk 0) → R · ganjil → B</div>
+<div class="note tip"><b>Cara mengecek</b> <em>(cara cepat, tambahan)</em> Bayangkan satu variabel naik, lalu ikuti panah satu putaran penuh. Jika variabel itu akhirnya didorong <em>naik lagi</em> → R. Jika didorong <em>turun</em> → B. Contoh gelas air: tinggi air naik → gap turun (−) → keran ditutup (+) → aliran turun (+) → tinggi air naik lebih lambat (+). Satu link negatif → <strong>B</strong>.</div>`,
+        en: `<p>Three things are read on a CLD:</p>
+<table><tr><th>What's read</th><th>Meaning</th></tr>
+<tr><td><strong>Arrow direction</strong></td><td>The direction of causality for a link</td></tr>
+<tr><td><strong>Sign on a link</strong></td><td>Whether the two ends move in the same (+) or opposite (−) direction</td></tr>
+<tr><td><strong>Sign of a loop</strong></td><td>Whether it's a positive (R) or negative (B) feedback loop</td></tr></table>
+<div class="vs"><div><h4>Reinforcing loop — R (+)</h4>A change goes round and <strong>amplifies itself</strong>. It can grow faster and faster (virtuous circle) or collapse faster and faster (vicious circle).</div><i>vs</i><div><h4>Balancing loop — B (−)</h4>A change goes round and <strong>opposes itself</strong>, bringing the system to a goal or equilibrium.</div></div>
+<div class="formula">Count the negative links around the loop: even (including 0) → R · odd → B</div>
+<div class="note tip"><b>How to check</b> <em>(a quick method, added)</em> Imagine one variable rises and follow the arrows one full turn. If it's pushed <em>up again</em> → R. If it's pushed <em>down</em> → B. Glass of water: level rises → gap falls (−) → faucet closes (+) → flow falls (+) → level rises more slowly (+). One negative link → <strong>B</strong>.</div>`
+      }
+    },
+    {
+      h: { id: "Struktur menentukan perilaku: empat pola", en: "Structure drives behaviour: four patterns" },
+      p: {
+        id: `<table><tr><th>Contoh</th><th>Struktur</th><th>Pola perilaku</th></tr>
+<tr><td><strong>Rekening tabungan</strong></td><td>Bunga → Pokok (+), Pokok → Bunga (+), suku bunga sebagai pengali. Loop <strong>R</strong></td><td>Tumbuh <strong>eksponensial</strong>: makin besar, makin cepat tumbuh</td></tr>
+<tr><td><strong>Mengisi gelas air</strong></td><td>Gap → Keran (+) → Aliran (+) → Tinggi air (+) → Gap (−); target ikut menentukan gap (+). Loop <strong>B</strong></td><td><strong>Mendekati target</strong> (goal seeking): naik cepat lalu melambat saat dekat target</td></tr>
+<tr><td><strong>Kualitas layanan</strong></td><td>Reputasi → Permintaan (+) → Kualitas layanan (−) → Gap (−) → Reputasi (−, dengan <strong>delay</strong>); standar layanan menentukan gap. Loop <strong>B</strong> dengan delay</td><td><strong>Berosilasi</strong>: permintaan naik-turun bergelombang</td></tr>
+<tr><td><strong>Pertumbuhan produk baru</strong></td><td><strong>R:</strong> Penjualan → Peluang pendapatan (+) → Moral (+) → Motivasi/produktivitas (+) → Penjualan (+). <strong>B:</strong> Penjualan → Kejenuhan ceruk pasar (+, delay) → Penjualan (−); ukuran ceruk mengurangi kejenuhan (−)</td><td><strong>Kurva S</strong>: awalnya R dominan (tumbuh cepat), lalu B dominan (melambat sampai jenuh)</td></tr></table>
+<div class="viz" data-viz="pat"></div>
+<div class="note warn"><b>Kenapa delay membuat osilasi?</b> <em>(penjelasan tambahan)</em> Saat kualitas layanan turun, reputasi tidak langsung turun. Selama jeda itu permintaan terus naik, padahal kualitas sudah memburuk. Saat reputasi akhirnya jatuh, permintaan turun terlalu jauh, kualitas pulih, reputasi naik lagi dengan jeda, dan siklus berulang. Tanpa delay, sistem akan langsung mendekati keseimbangan.</div>
+<div class="note tip"><b>Pelajaran untuk manajer</b>Jika kamu melihat pola (misalnya penjualan naik-turun), cari <em>struktur</em> yang menghasilkannya, bukan menyalahkan kejadian. Pola yang sama akan terus muncul selama strukturnya tidak diubah.</div>`,
+        en: `<table><tr><th>Example</th><th>Structure</th><th>Behaviour pattern</th></tr>
+<tr><td><strong>Savings account</strong></td><td>Interest → Principal (+), Principal → Interest (+), with the interest rate as a multiplier. Loop <strong>R</strong></td><td><strong>Exponential</strong> growth: the bigger it gets, the faster it grows</td></tr>
+<tr><td><strong>Filling a glass</strong></td><td>Gap → Faucet (+) → Flow (+) → Level (+) → Gap (−); the desired level sets the gap (+). Loop <strong>B</strong></td><td><strong>Goal seeking</strong>: rises fast, then slows near the target</td></tr>
+<tr><td><strong>Service quality</strong></td><td>Reputation → Demand (+) → Service quality (−) → Gap (−) → Reputation (−, with a <strong>delay</strong>); the service standard sets the gap. Loop <strong>B</strong> with delay</td><td><strong>Oscillation</strong>: demand goes up and down in waves</td></tr>
+<tr><td><strong>New product growth</strong></td><td><strong>R:</strong> Sales → Income opportunities (+) → Morale (+) → Motivation/productivity (+) → Sales (+). <strong>B:</strong> Sales → Saturation of market niche (+, delay) → Sales (−); niche size reduces saturation (−)</td><td><strong>S-curve</strong>: R dominates first (fast growth), then B (slowing to saturation)</td></tr></table>
+<div class="viz" data-viz="pat"></div>
+<div class="note warn"><b>Why do delays cause oscillation?</b> <em>(added explanation)</em> When service quality drops, reputation doesn't fall at once. During that lag demand keeps rising although quality is already worse. When reputation finally falls, demand drops too far, quality recovers, reputation rises again with a lag, and the cycle repeats. Without the delay the system would settle straight to equilibrium.</div>
+<div class="note tip"><b>The lesson for managers</b>When you see a pattern (e.g. sales going up and down), look for the <em>structure</em> producing it rather than blaming events. The same pattern keeps returning as long as the structure is unchanged.</div>`
+      }
+    },
+    {
+      h: { id: "Kasus: mengelola beban kuliah untuk menaikkan IPK", en: "Case: managing your workload to improve your GPA" },
+      p: {
+        id: `<p>Bayangkan dirimu mahasiswa yang harus menyeimbangkan kuliah dan tugas dengan kegiatan luar, kehidupan pribadi, dan tidur. Kamu ikut kelas, membaca, dan mengumpulkan tugas saat tenggat (setidaknya kadang-kadang). Kamu cenderung bekerja lebih keras saat nilai lebih rendah dari yang diinginkan, dan beristirahat lebih banyak saat kurang tidur dan energi turun. (Diadaptasi dari Sterman, <em>Business Dynamics</em>, 2000, bab 5.)</p>
+<div class="vs"><div><h4>Strategi semut (ant)</h4>"Jangan tunda sampai besok apa yang bisa dikerjakan hari ini." Bekerja stabil sepanjang semester sesuai tugas yang diberikan; tidak pernah menumpuk tugas; terhindar dari krisis akhir semester; jam kerja terkendali dan cukup istirahat; produktivitas tinggi dan masih banyak waktu untuk kegiatan luar. <strong>Nilai naik stabil.</strong></div><i>vs</i><div><h4>Strategi belalang (grasshopper)</h4>"Jangan kerjakan hari ini apa yang bisa ditunda sampai besok." Awal semester santai, banyak waktu pesta. Tugas menumpuk karena tidak dikerjakan secepat diberikan. Lalu masa genting: jam panjang dan begadang. Tidur kurang, energi dan produktivitas turun, kecepatan dan kualitas kerja ikut turun. <strong>Nilai anjlok</strong>, dan semester selesai sebelum semua tugas tuntas.</div></div>
+<div class="viz" data-viz="ant"></div>
+<table><tr><th>Variabel kunci</th><th>Arti</th><th>Satuan</th></tr>
+<tr><td><strong>Assignment rate</strong></td><td>Kecepatan dosen memberi tugas sepanjang semester</td><td>tugas/minggu</td></tr>
+<tr><td><strong>Work completion rate</strong></td><td>Kecepatan tugas diselesaikan</td><td>tugas/minggu</td></tr>
+<tr><td><strong>Assignment backlog</strong></td><td>Jumlah tugas yang sudah diberikan tetapi belum selesai</td><td>tugas</td></tr>
+<tr><td><strong>Grades</strong></td><td>Nilai tugas yang dikumpulkan</td><td>skala 0–100</td></tr>
+<tr><td><strong>Work week</strong></td><td>Jam yang dipakai untuk kuliah, membaca, PR, proyek</td><td>jam/minggu</td></tr>
+<tr><td><strong>Energy level</strong></td><td>Seberapa cukup istirahat (100% = segar penuh, 0% = koma)</td><td>0–100%</td></tr></table>
+<div class="note tip"><b>Stok vs aliran</b> <em>(tambahan)</em> Backlog, nilai, dan energi adalah <em>stok</em> (keadaan yang menumpuk). Assignment rate dan completion rate adalah <em>aliran</em> (per minggu) yang mengisi dan menguras stok backlog. Satuan "per minggu" adalah tanda sebuah aliran.</div>`,
+        en: `<p>Imagine you're a student balancing classes and assignments with outside activities, a personal life and sleep. You attend classes, do readings and hand in assignments when due (at least occasionally). You tend to work harder when grades are lower than you want, and take more time off when sleep-deprived and your energy falls. (Adapted from Sterman, <em>Business Dynamics</em>, 2000, ch. 5.)</p>
+<div class="vs"><div><h4>The ant strategy</h4>"Never put off until tomorrow what you can do today." Works steadily through the term as work is assigned; never builds a big backlog; avoids the end-of-term crunch; keeps the workweek under control and stays well rested; productivity is high with plenty of time for outside activities. <strong>Grades improve steadily.</strong></div><i>vs</i><div><h4>The grasshopper strategy</h4>"Never do today what can be put off until tomorrow." A light start with lots of parties. Because work isn't done as fast as it's assigned, the backlog builds. Then crunch time: long hours and all-nighters. Sleep suffers, energy and productivity fall, and the rate and quality of work suffer. <strong>Grades plummet</strong>, and the term ends before all work is finished.</div></div>
+<div class="viz" data-viz="ant"></div>
+<table><tr><th>Key variable</th><th>Meaning</th><th>Unit</th></tr>
+<tr><td><strong>Assignment rate</strong></td><td>The rate lecturers assign work through the term</td><td>tasks/week</td></tr>
+<tr><td><strong>Work completion rate</strong></td><td>The rate tasks are completed</td><td>tasks/week</td></tr>
+<tr><td><strong>Assignment backlog</strong></td><td>Tasks assigned but not yet completed</td><td>tasks</td></tr>
+<tr><td><strong>Grades</strong></td><td>The grade for work handed in</td><td>0–100 scale</td></tr>
+<tr><td><strong>Work week</strong></td><td>Hours on academic work: classes, reading, homework, projects</td><td>hours/week</td></tr>
+<tr><td><strong>Energy level</strong></td><td>How well rested (100% = fully rested, 0% = comatose)</td><td>0–100%</td></tr></table>
+<div class="note tip"><b>Stocks vs flows</b> <em>(added)</em> Backlog, grades and energy are <em>stocks</em> (states that accumulate). Assignment rate and completion rate are <em>flows</em> (per week) that fill and drain the backlog stock. A "per week" unit signals a flow.</div>`
+      }
+    },
+    {
+      h: { id: "Membangun CLD langkah demi langkah (6 langkah)", en: "Building the CLD step by step (6 steps)" },
+      p: {
+        id: `<table><tr><th>Langkah</th><th>Yang ditambahkan</th><th>Link baru (tanda)</th><th>Loop</th></tr>
+<tr><td><strong>1</strong> Mengendalikan backlog</td><td>Assignment rate, backlog, work week, completion rate</td><td>Assignment rate → Backlog (+); Completion rate → Backlog (−); Work week → Completion rate (+)</td><td>—</td></tr>
+<tr><td><strong>2</strong> Tekanan kerja</td><td>Calendar time, due date, time remaining, work pressure</td><td>Calendar time → Time remaining (−); Due date → Time remaining (+); Time remaining → Work pressure (−); Backlog → Work pressure (+); Work pressure → Work week (+)</td><td><strong>B1</strong>: backlog naik → tekanan naik → jam kerja naik → penyelesaian naik → backlog turun</td></tr>
+<tr><td><strong>3</strong> Usaha per tugas</td><td>Effort devoted to assignment, productivity</td><td>Work pressure → Effort (−); Effort → Completion rate (−); Productivity → Completion rate (+)</td><td><strong>B2</strong>: tekanan naik → usaha per tugas turun (kerja lebih asal) → tugas selesai lebih cepat → backlog turun</td></tr>
+<tr><td><strong>4</strong> Nilai</td><td>Quality of work, grades</td><td>Effort → Quality (+); Quality → Grades (+); Grades → Effort (−)</td><td><strong>B3</strong>: nilai turun → usaha ditambah → kualitas naik → nilai naik</td></tr>
+<tr><td><strong>5</strong> Energi</td><td>Energy level</td><td>Work week → Energy (−, dengan delay); Energy → Productivity (+); Energy → Quality (+)</td><td>—</td></tr>
+<tr><td><strong>6</strong> Terlalu lelah</td><td>(loop baru dari link yang ada)</td><td>—</td><td><strong>R1 Burnout</strong> dan <strong>R2 Too tired to think</strong></td></tr></table>
+<div class="note tip"><b>Kenapa dibangun bertahap?</b>Setiap langkah menambah satu pertanyaan ("tugas punya tenggat, jadi ada tekanan kerja", "tekanan memengaruhi usaha", "usaha memengaruhi nilai", "bagaimana dengan energi?"). Membangun sedikit demi sedikit membuat setiap link bisa dicek: apakah tandanya masuk akal?</div>
+<div class="note warn"><b>Catatan tanda</b>Link Work pressure → Effort bertanda <strong>−</strong>: di bawah tekanan, orang mengurangi waktu per tugas (corner cutting). Link Effort → Completion rate juga <strong>−</strong>: makin sedikit waktu per tugas, makin banyak tugas selesai per minggu. Dua tanda negatif ini membuat B2 tetap loop penyeimbang (hitung: Backlog → Pressure +, Pressure → Effort −, Effort → Completion −, Completion → Backlog − → tiga negatif, ganjil → B).</div>`,
+        en: `<table><tr><th>Step</th><th>Added</th><th>New links (sign)</th><th>Loop</th></tr>
+<tr><td><strong>1</strong> Controlling the backlog</td><td>Assignment rate, backlog, work week, completion rate</td><td>Assignment rate → Backlog (+); Completion rate → Backlog (−); Work week → Completion rate (+)</td><td>—</td></tr>
+<tr><td><strong>2</strong> Work pressure</td><td>Calendar time, due date, time remaining, work pressure</td><td>Calendar time → Time remaining (−); Due date → Time remaining (+); Time remaining → Work pressure (−); Backlog → Work pressure (+); Work pressure → Work week (+)</td><td><strong>B1</strong>: backlog up → pressure up → workweek up → completion up → backlog down</td></tr>
+<tr><td><strong>3</strong> Effort per assignment</td><td>Effort devoted to assignment, productivity</td><td>Work pressure → Effort (−); Effort → Completion rate (−); Productivity → Completion rate (+)</td><td><strong>B2</strong>: pressure up → effort per task down (cutting corners) → tasks finish faster → backlog down</td></tr>
+<tr><td><strong>4</strong> Grades</td><td>Quality of work, grades</td><td>Effort → Quality (+); Quality → Grades (+); Grades → Effort (−)</td><td><strong>B3</strong>: grades fall → more effort → better quality → grades rise</td></tr>
+<tr><td><strong>5</strong> Energy</td><td>Energy level</td><td>Work week → Energy (−, with delay); Energy → Productivity (+); Energy → Quality (+)</td><td>—</td></tr>
+<tr><td><strong>6</strong> Too tired</td><td>(new loops from existing links)</td><td>—</td><td><strong>R1 Burnout</strong> and <strong>R2 Too tired to think</strong></td></tr></table>
+<div class="note tip"><b>Why build in stages?</b>Each step adds one question ("assignments have deadlines, so there's work pressure", "pressure affects effort", "effort affects grades", "what about energy?"). Building a little at a time lets you check every link: does the sign make sense?</div>
+<div class="note warn"><b>A note on signs</b>Work pressure → Effort is <strong>−</strong>: under pressure, people spend less time per task (corner cutting). Effort → Completion rate is also <strong>−</strong>: less time per task means more tasks finished per week. These two negatives keep B2 balancing (count: Backlog → Pressure +, Pressure → Effort −, Effort → Completion −, Completion → Backlog − → three negatives, odd → B).</div>`
+      }
+    },
+    {
+      h: { id: "Dua loop berbahaya: R1 Burnout dan R2 Too tired to think", en: "Two dangerous loops: R1 Burnout and R2 Too tired to think" },
+      p: {
+        id: `<div class="vs"><div><h4>R1 — Burnout</h4>Backlog naik → tekanan naik → <strong>jam kerja naik</strong> → (setelah jeda) <strong>energi turun</strong> → produktivitas turun → penyelesaian tugas turun → backlog makin naik → tekanan makin naik… Lembur yang awalnya menolong (B1) justru menambah masalah setelah energi habis.</div><i>&amp;</i><div><h4>R2 — Too tired to think</h4>Jam kerja naik → (setelah jeda) energi turun → <strong>kualitas kerja turun</strong> → nilai turun → mendorong kerja lebih keras lagi → jam kerja makin naik → energi makin turun… Makin lelah, makin buruk hasilnya, makin keras dipaksa.</div></div>
+<div class="note warn"><b>Kenapa delay penting di sini</b>Link Work week → Energy level diberi tanda delay (<strong>||</strong>). Efek lembur pada energi tidak langsung terasa. Karena itu, di awal, lembur terlihat berhasil (B1 menurunkan backlog). Saat kelelahan mulai terasa, loop R1 dan R2 sudah berputar, dan sulit dihentikan. Inilah yang dialami si belalang.</div>
+<table><tr><th>Loop</th><th>Jenis</th><th>Mekanisme</th><th>Efek</th></tr>
+<tr><td>B1</td><td>Balancing</td><td>Kerja lebih lama</td><td>Menurunkan backlog</td></tr>
+<tr><td>B2</td><td>Balancing</td><td>Usaha per tugas dikurangi</td><td>Backlog turun, tetapi kualitas dikorbankan</td></tr>
+<tr><td>B3</td><td>Balancing</td><td>Nilai turun → usaha ditambah</td><td>Menjaga nilai</td></tr>
+<tr><td>R1</td><td>Reinforcing</td><td>Lembur → energi turun → produktivitas turun</td><td>Backlog makin menumpuk (burnout)</td></tr>
+<tr><td>R2</td><td>Reinforcing</td><td>Lembur → energi turun → kualitas & nilai turun</td><td>Makin lelah, makin buruk</td></tr></table>
+<div class="note ex"><b>Pelajaran kebijakan</b> <em>(analisis)</em> Titik ungkit terbaik bukan "kerja lebih keras saat krisis" (itu memicu R1 dan R2), melainkan <strong>mencegah backlog menumpuk sejak awal</strong> (strategi semut) dan menjaga jam kerja di bawah batas yang menguras energi. Ini berlaku juga untuk organisasi: proyek yang terlambat dan terus dilembur sering makin terlambat.</div>`,
+        en: `<div class="vs"><div><h4>R1 — Burnout</h4>Backlog up → pressure up → <strong>workweek up</strong> → (after a delay) <strong>energy down</strong> → productivity down → completion down → backlog up more → pressure up more… Overtime that first helped (B1) makes things worse once energy runs out.</div><i>&amp;</i><div><h4>R2 — Too tired to think</h4>Workweek up → (after a delay) energy down → <strong>quality of work down</strong> → grades down → push to work harder still → workweek up more → energy down more… The more tired, the worse the results, the harder you push.</div></div>
+<div class="note warn"><b>Why the delay matters here</b>Work week → Energy level carries a delay mark (<strong>||</strong>). Overtime's effect on energy isn't immediate. So at first overtime looks successful (B1 cuts the backlog). By the time fatigue shows, R1 and R2 are already spinning and hard to stop. That's the grasshopper's story.</div>
+<table><tr><th>Loop</th><th>Type</th><th>Mechanism</th><th>Effect</th></tr>
+<tr><td>B1</td><td>Balancing</td><td>Work longer</td><td>Cuts the backlog</td></tr>
+<tr><td>B2</td><td>Balancing</td><td>Less effort per task</td><td>Backlog down, but quality sacrificed</td></tr>
+<tr><td>B3</td><td>Balancing</td><td>Grades fall → more effort</td><td>Protects grades</td></tr>
+<tr><td>R1</td><td>Reinforcing</td><td>Overtime → energy down → productivity down</td><td>Backlog piles up (burnout)</td></tr>
+<tr><td>R2</td><td>Reinforcing</td><td>Overtime → energy down → quality & grades down</td><td>The more tired, the worse it gets</td></tr></table>
+<div class="note ex"><b>The policy lesson</b> <em>(analysis)</em> The best leverage point isn't "work harder in a crisis" (that triggers R1 and R2) but <strong>stopping the backlog from building in the first place</strong> (the ant strategy) and keeping hours below the level that drains energy. This holds for organisations too: late projects pushed with endless overtime often get even later.</div>`
+      }
+    }
+  ],
+  cases: [
+    {
+      title: { id: "Latihan: membaca dan memakai CLD beban kerja", en: "Practice: reading and using the workload CLD" },
+      body: {
+        id: `<p><em>Berdasarkan model slide (Sterman bab 5); pertanyaan dan pembahasan adalah latihan tambahan.</em></p>
+<p><strong>Situasi:</strong> Dina, peserta program kepemimpinan, punya 6 tugas tertunda di minggu ke-10. Ia memutuskan tidur 4 jam per malam selama dua minggu untuk mengejar.</p>
+<ol class="steps"><li><strong>Loop mana yang ia andalkan?</strong> B1 (kerja lebih lama menurunkan backlog). Mungkin juga B2 jika ia mulai mengerjakan tugas seadanya.</li>
+<li><strong>Apa yang terjadi di minggu pertama?</strong> Kemungkinan berhasil: backlog turun, karena efek kurang tidur pada energi tertunda (delay).</li>
+<li><strong>Apa risikonya di minggu kedua dan seterusnya?</strong> Energi turun → produktivitas turun (R1) dan kualitas turun (R2). Backlog bisa naik lagi dan nilai ikut turun.</li>
+<li><strong>Apa intervensi yang lebih baik?</strong> Batasi jam kerja harian; minta perpanjangan tenggat untuk sebagian tugas (menambah "time remaining" → tekanan turun); kerjakan yang bobot nilainya besar dulu; untuk semester berikutnya, pakai strategi semut.</li></ol>
+<div class="note ex"><b>Kaitan dengan pengambilan keputusan</b>Banyak keputusan manajerial gagal karena hanya melihat efek jangka pendek (B1 bekerja) dan melupakan delay yang memicu loop reinforcing. Menggambar CLD sebelum memutuskan membantu melihat efek samping yang datang belakangan.</div>`,
+        en: `<p><em>Based on the slides' model (Sterman ch. 5); the questions and answers are added practice.</em></p>
+<p><strong>Situation:</strong> Dina, a leadership-programme participant, has 6 overdue assignments in week 10. She decides to sleep 4 hours a night for two weeks to catch up.</p>
+<ol class="steps"><li><strong>Which loop is she relying on?</strong> B1 (working longer cuts the backlog). Maybe B2 too if she starts doing tasks hastily.</li>
+<li><strong>What happens in week one?</strong> It probably works: the backlog falls, because sleep loss hits energy only after a delay.</li>
+<li><strong>The risk in week two and beyond?</strong> Energy falls → productivity falls (R1) and quality falls (R2). The backlog may rise again and grades drop.</li>
+<li><strong>A better intervention?</strong> Cap daily hours; ask for extensions on some tasks (more "time remaining" → less pressure); do the heaviest-weighted tasks first; next term, use the ant strategy.</li></ol>
+<div class="note ex"><b>Link to decision-making</b>Many managerial decisions fail because they see only the short-term effect (B1 works) and forget the delay that triggers reinforcing loops. Drawing a CLD before deciding helps reveal side effects that arrive later.</div>`
+      }
+    }
+  ],
+  keys: {
+    id: [
+      "Feedback loop = lingkaran tertutup yang mengendalikan tindakan (gelas air: tinggi air → mata → tangan → keran → aliran → tinggi air).",
+      "CLD = notasi grafis struktur sistem untuk memahami struktur yang menyebabkan pola perilaku.",
+      "CLD terdiri dari elemen (variabel), panah (causal link), dan tanda + atau − di setiap panah.",
+      "Link + : A menambah B atau berubah searah. Contoh: Penjualan → Pendapatan.",
+      "Link − : A mengurangi B atau berubah berlawanan arah. Contoh: Penjualan → Persediaan barang jadi.",
+      "Konstanta tidak diberi tanda; berperan seperti katalis (Resources × Productivity → Persediaan).",
+      "Loop R (reinforcing) memperbesar perubahan; loop B (balancing) melawan perubahan menuju target.",
+      "Polaritas loop: hitung link negatif; genap → R, ganjil → B.",
+      "Tabungan berbunga (R) → tumbuh eksponensial. Gelas air (B) → mendekati target.",
+      "Kualitas layanan (B + delay) → osilasi. Produk baru (R lalu B) → kurva S.",
+      "Delay (||) membuat sistem bereaksi terlambat dan berlebihan, sumber osilasi.",
+      "Semut: kerjakan sekarang, backlog kecil, nilai naik stabil. Belalang: tunda, krisis akhir semester, nilai anjlok.",
+      "Enam variabel kunci: assignment rate, completion rate, backlog, grades, work week, energy level.",
+      "B1 kerja lebih lama; B2 kurangi usaha per tugas; B3 nilai turun → usaha ditambah.",
+      "R1 Burnout: lembur → energi turun (delay) → produktivitas turun → backlog naik. R2 Too tired to think: energi turun → kualitas & nilai turun → kerja makin keras.",
+      "Titik ungkit: cegah backlog menumpuk sejak awal; lembur di saat krisis memicu loop reinforcing."
+    ],
+    en: [
+      "Feedback loop = a closed loop controlling action (glass: level → eye → hand → faucet → flow → level).",
+      "CLD = a graphical notation of system structure to understand the structure causing behaviour patterns.",
+      "A CLD has elements (variables), arrows (causal links) and a + or − sign on each arrow.",
+      "+ link: A adds to B or moves it the same way. E.g. Sales → Revenue.",
+      "− link: A subtracts from B or moves it the opposite way. E.g. Sales → Finished goods inventory.",
+      "Constants carry no sign; they act like a catalyst (Resources × Productivity → Inventory).",
+      "R (reinforcing) loops amplify change; B (balancing) loops oppose it toward a goal.",
+      "Loop polarity: count negative links; even → R, odd → B.",
+      "Savings with interest (R) → exponential growth. Glass of water (B) → goal seeking.",
+      "Service quality (B + delay) → oscillation. New product (R then B) → S-curve.",
+      "Delays (||) make systems react late and overshoot, a source of oscillation.",
+      "Ant: do it now, small backlog, steadily rising grades. Grasshopper: defer, end-of-term crunch, grades plummet.",
+      "Six key variables: assignment rate, completion rate, backlog, grades, work week, energy level.",
+      "B1 work longer; B2 less effort per task; B3 grades fall → more effort.",
+      "R1 Burnout: overtime → energy down (delay) → productivity down → backlog up. R2 Too tired to think: energy down → quality & grades down → work harder still.",
+      "Leverage: stop the backlog building early; crisis overtime triggers reinforcing loops."
+    ]
+  },
+  sources: [
+    { id: "P3MD MK5 Week 14 — Uncovering systemic structures: Feedback and causal loop diagrams (Creating CLD)", en: "P3MD MK5 Week 14 — Uncovering systemic structures: Feedback and causal loop diagrams (Creating CLD)" },
+    { id: "Sterman, J. D. (2000). Business Dynamics: Systems Thinking and Modeling for a Complex World, bab 5. Grafik pola perilaku dan semut vs belalang adalah ilustrasi.", en: "Sterman, J. D. (2000). Business Dynamics: Systems Thinking and Modeling for a Complex World, ch. 5. The behaviour-pattern and ant vs grasshopper charts are illustrative." }
+  ]
+});
+
+window.addPlus("mk5", 14, {
+  more: [],
+  charts: {
+    pat: { type: "line", tall: true, title: { id: "Empat pola perilaku dari empat struktur (ilustratif, skala 0–100+)", en: "Four behaviour patterns from four structures (illustrative, 0–100+ scale)" },
+      labels: T.map(String), x: { id: "Waktu", en: "Time" }, y: { id: "Nilai variabel", en: "Variable value" },
+      series: [{ name: { id: "Tabungan (R): eksponensial", en: "Savings (R): exponential" }, data: expo, color: "mk2", points: false },
+        { name: { id: "Gelas air (B): mendekati target", en: "Glass (B): goal seeking" }, data: goal, color: "mk4", points: false },
+        { name: { id: "Kualitas layanan (B + delay): osilasi", en: "Service quality (B + delay): oscillation" }, data: osc, color: "mk3", points: false },
+        { name: { id: "Produk baru (R → B): kurva S", en: "New product (R → B): S-curve" }, data: scurve, color: "mk5", points: false }],
+      cap: { id: "Struktur berbeda menghasilkan bentuk berbeda. Lihat bentuk grafiknya untuk menebak struktur di baliknya.", en: "Different structures produce different shapes. Read the shape to guess the structure behind it." } },
+    ant: { type: "line", title: { id: "Semut vs belalang: backlog tugas dan nilai per minggu (ilustratif)", en: "Ant vs grasshopper: assignment backlog and grades by week (illustrative)" },
+      labels: weeks, x: { id: "Minggu semester", en: "Week of term" }, y: { id: "Backlog (tugas) / Nilai", en: "Backlog (tasks) / Grade" },
+      series: [{ name: { id: "Backlog semut", en: "Ant backlog" }, data: antB, color: "good" }, { name: { id: "Backlog belalang", en: "Grasshopper backlog" }, data: grB, color: "bad" },
+        { name: { id: "Nilai semut", en: "Ant grades" }, data: antG, color: "good", dash: true, points: false }, { name: { id: "Nilai belalang", en: "Grasshopper grades" }, data: grG, color: "bad", dash: true, points: false }],
+      cap: { id: "Backlog belalang menumpuk sampai minggu 8–9; saat dikejar dengan lembur, energi habis dan nilainya turun. Angka ilustratif.", en: "The grasshopper's backlog builds until weeks 8–9; catching up with overtime drains energy and grades fall. Illustrative figures." } }
+  },
+  quiz: [
+    { q: { id: "Dalam contoh gelas air, apa yang membuat air berhenti tepat di tinggi yang diinginkan?", en: "In the glass example, what stops the water at the desired level?" },
+      o: { id: ["Gravitasi", "Feedback loop: mata → tangan → keran → aliran → tinggi air", "Ukuran gelas", "Tekanan air"], en: ["Gravity", "A feedback loop: eye → hand → faucet → flow → level", "The glass size", "Water pressure"] }, a: 1,
+      e: { id: "Ada kendali tertutup atas berapa banyak air yang masuk.", en: "A closed control of how much water goes in." } },
+    { q: { id: "Gap dalam contoh gelas air adalah…", en: "The gap in the glass example is…" },
+      o: { id: ["Tinggi air − tinggi yang diinginkan", "Tinggi yang diinginkan − tinggi air", "Aliran air × waktu", "Posisi keran"], en: ["Water level − desired level", "Desired level − water level", "Flow × time", "Faucet position"] }, a: 1,
+      e: { id: "Gap besar → keran dibuka lebih lebar.", en: "A big gap → the faucet opens further." } },
+    { q: { id: "CLD dipakai untuk…", en: "A CLD is used to…" },
+      o: { id: ["Menghitung laba", "Menggambarkan struktur sistem agar paham penyebab pola perilaku", "Membuat jadwal produksi", "Mengganti spreadsheet"], en: ["Compute profit", "Represent system structure to understand what causes behaviour patterns", "Make a production schedule", "Replace spreadsheets"] }, a: 1,
+      e: { id: "Notasi grafis struktur sistem.", en: "A graphical notation for system structure." } },
+    { q: { id: "Link Penjualan → Pendapatan bertanda…", en: "The link Sales → Revenue is…" },
+      o: { id: ["+", "−", "Tanpa tanda", "Delay"], en: ["+", "−", "Unsigned", "Delay"] }, a: 0,
+      e: { id: "Penjualan menambah pendapatan.", en: "Sales add to revenue." } },
+    { q: { id: "Link Penjualan produk → Persediaan barang jadi bertanda…", en: "The link Product sales → Finished goods inventory is…" },
+      o: { id: ["+", "−", "Tanpa tanda", "R"], en: ["+", "−", "Unsigned", "R"] }, a: 1,
+      e: { id: "Penjualan mengurangi stok.", en: "Sales subtract from inventory." } },
+    { q: { id: "Jika penjualan turun, link Penjualan → Pendapatan…", en: "If sales fall, the Sales → Revenue link…" },
+      o: { id: ["Berubah jadi negatif", "Tetap positif: penjualan masih menambah pendapatan, hanya lebih lambat", "Hilang", "Menjadi konstanta"], en: ["Turns negative", "Stays positive: sales still add to revenue, just more slowly", "Disappears", "Becomes a constant"] }, a: 1,
+      e: { id: "Tanda menggambarkan sifat pengaruh, bukan arah perubahan saat ini.", en: "The sign describes the kind of influence, not the current direction of change." } },
+    { q: { id: "Variabel konstan dalam CLD…", en: "A constant in a CLD…" },
+      o: { id: ["Selalu bertanda +", "Tidak diberi tanda; berperan seperti katalis", "Selalu bertanda −", "Tidak boleh digambar"], en: ["Is always +", "Carries no sign; acts like a catalyst", "Is always −", "Can't be drawn"] }, a: 1,
+      e: { id: "Contoh: Resources berinteraksi dengan Productivity.", en: "E.g. Resources interacting with Productivity." } },
+    { q: { id: "Sebuah loop punya 3 link negatif. Loop itu…", en: "A loop has 3 negative links. It is…" },
+      o: { id: ["Reinforcing (R)", "Balancing (B)", "Tidak bisa ditentukan", "Netral"], en: ["Reinforcing (R)", "Balancing (B)", "Undeterminable", "Neutral"] }, a: 1,
+      e: { id: "Ganjil → B.", en: "Odd → B." } },
+    { q: { id: "Loop Bunga → Pokok (+) dan Pokok → Bunga (+) adalah…", en: "The loop Interest → Principal (+) and Principal → Interest (+) is…" },
+      o: { id: ["Balancing", "Reinforcing", "Osilasi", "Konstan"], en: ["Balancing", "Reinforcing", "Oscillating", "Constant"] }, a: 1,
+      e: { id: "Nol link negatif → R → tumbuh eksponensial.", en: "Zero negative links → R → exponential growth." } },
+    { q: { id: "Pola perilaku loop balancing tanpa delay seperti gelas air adalah…", en: "A balancing loop without delay, like the glass, behaves as…" },
+      o: { id: ["Eksponensial", "Mendekati target (goal seeking)", "Osilasi", "Acak"], en: ["Exponential", "Goal seeking", "Oscillation", "Random"] }, a: 1,
+      e: { id: "Naik cepat, lalu melambat saat dekat target.", en: "Rises fast, then slows near the target." } },
+    { q: { id: "Permintaan layanan naik-turun bergelombang. Struktur yang paling mungkin…", en: "Service demand goes up and down in waves. The most likely structure is…" },
+      o: { id: ["Loop R murni", "Loop B dengan delay", "Konstanta", "Tidak ada loop"], en: ["A pure R loop", "A B loop with a delay", "A constant", "No loop"] }, a: 1,
+      e: { id: "Reputasi bereaksi terlambat terhadap kualitas → osilasi.", en: "Reputation lags quality → oscillation." } },
+    { q: { id: "Kurva S pada pertumbuhan produk baru terjadi karena…", en: "The S-curve of new product growth happens because…" },
+      o: { id: ["Satu loop B saja", "Loop R dominan di awal, lalu loop B (kejenuhan pasar) dominan", "Harga turun", "Delay saja"], en: ["One B loop alone", "An R loop dominates first, then a B loop (market saturation)", "Falling prices", "Delay alone"] }, a: 1,
+      e: { id: "Pergeseran dominasi loop.", en: "A shift in loop dominance." } },
+    { q: { id: "Tanda || pada panah CLD berarti…", en: "The || mark on a CLD arrow means…" },
+      o: { id: ["Link dihapus", "Delay (jeda waktu)", "Link ganda", "Konstanta"], en: ["The link is removed", "A delay", "A double link", "A constant"] }, a: 1,
+      e: { id: "Contoh: Work week → Energy level.", en: "E.g. Work week → Energy level." } },
+    { q: { id: "Strategi semut adalah…", en: "The ant strategy is…" },
+      o: { id: ["Menunda sampai tenggat", "Mengerjakan tugas sesegera diberikan", "Lembur di akhir semester", "Tidak mengerjakan tugas"], en: ["Deferring to the deadline", "Doing work as soon as it's assigned", "End-of-term overtime", "Skipping work"] }, a: 1,
+      e: { id: "Backlog kecil, istirahat cukup, nilai naik stabil.", en: "Small backlog, well rested, steadily rising grades." } },
+    { q: { id: "Variabel yang satuannya \"tugas/minggu\" (aliran) adalah…", en: "Which variable is measured in \"tasks/week\" (a flow)?" },
+      o: { id: ["Assignment backlog", "Work completion rate", "Energy level", "Grades"], en: ["Assignment backlog", "Work completion rate", "Energy level", "Grades"] }, a: 1,
+      e: { id: "Backlog adalah stok (tugas).", en: "Backlog is a stock (tasks)." } },
+    { q: { id: "Link Time remaining → Work pressure bertanda…", en: "The link Time remaining → Work pressure is…" },
+      o: { id: ["+", "−", "Tanpa tanda", "Delay"], en: ["+", "−", "Unsigned", "Delay"] }, a: 1,
+      e: { id: "Makin sedikit waktu tersisa, makin besar tekanan.", en: "Less time remaining, more pressure." } },
+    { q: { id: "Loop B1 menurunkan backlog lewat…", en: "Loop B1 cuts the backlog by…" },
+      o: { id: ["Menambah jam kerja (work week)", "Menurunkan nilai", "Menambah tugas", "Memperpanjang semester"], en: ["Raising the workweek", "Lowering grades", "Adding assignments", "Extending the term"] }, a: 0,
+      e: { id: "Backlog → tekanan → jam kerja → penyelesaian → backlog.", en: "Backlog → pressure → workweek → completion → backlog." } },
+    { q: { id: "Loop B2 (tekanan → usaha per tugas turun → penyelesaian naik) mengorbankan…", en: "Loop B2 (pressure → less effort per task → faster completion) sacrifices…" },
+      o: { id: ["Jam tidur", "Kualitas kerja", "Jumlah tugas", "Tenggat"], en: ["Sleep", "Quality of work", "Number of assignments", "Deadlines"] }, a: 1,
+      e: { id: "Usaha lebih sedikit → kualitas turun (corner cutting).", en: "Less effort → lower quality (corner cutting)." } },
+    { q: { id: "R1 Burnout bekerja lewat rantai…", en: "R1 Burnout works through…" },
+      o: { id: ["Nilai → usaha → kualitas", "Jam kerja → energi turun (delay) → produktivitas turun → penyelesaian turun → backlog naik", "Tenggat → waktu tersisa", "Assignment rate → backlog"], en: ["Grades → effort → quality", "Workweek → energy down (delay) → productivity down → completion down → backlog up", "Due date → time remaining", "Assignment rate → backlog"] }, a: 1,
+      e: { id: "Lembur yang awalnya menolong berbalik menambah backlog.", en: "Overtime that first helped turns into more backlog." } },
+    { q: { id: "R2 Too tired to think bekerja lewat…", en: "R2 Too tired to think works through…" },
+      o: { id: ["Energi turun → kualitas turun → nilai turun → kerja makin keras", "Backlog turun → nilai naik", "Waktu tersisa naik", "Produktivitas naik"], en: ["Energy down → quality down → grades down → work harder still", "Backlog down → grades up", "More time remaining", "Productivity up"] }, a: 0,
+      e: { id: "Makin lelah, makin buruk hasilnya, makin keras dipaksa.", en: "The more tired, the worse the results, the harder you push." } },
+    { q: { id: "Kenapa lembur terlihat berhasil di awal tetapi gagal kemudian?", en: "Why does overtime seem to work at first but fail later?" },
+      o: { id: ["Karena dosen menambah tugas", "Karena efek jam kerja pada energi tertunda (delay), jadi R1 dan R2 baru terasa belakangan", "Karena B1 tidak ada", "Karena nilai selalu naik"], en: ["Lecturers add work", "Because the workweek's effect on energy is delayed, so R1 and R2 show up later", "Because B1 doesn't exist", "Because grades always rise"] }, a: 1,
+      e: { id: "Delay menyembunyikan efek samping.", en: "The delay hides the side effects." } }
+  ]
+});
+
+window.addSoal("mk5", 14, [
+  { lvl: 1, t: { id: "Menentukan polaritas loop", en: "Finding loop polarity" },
+    q: { id: `<p>Tentukan apakah setiap loop R atau B: (a) Gap → Posisi keran (+), Posisi keran → Aliran (+), Aliran → Tinggi air (+), Tinggi air → Gap (−). (b) Bunga → Pokok (+), Pokok → Bunga (+). (c) Reputasi → Permintaan (+), Permintaan → Kualitas (−), Kualitas → Gap (−), Gap → Reputasi (−).</p>`, en: `<p>Classify each loop as R or B: (a) Gap → Faucet (+), Faucet → Flow (+), Flow → Level (+), Level → Gap (−). (b) Interest → Principal (+), Principal → Interest (+). (c) Reputation → Demand (+), Demand → Quality (−), Quality → Gap (−), Gap → Reputation (−).</p>` },
+    steps: ST({ id: ["<div class=\"formula\">Hitung link negatif: genap → R, ganjil → B</div>", "(a) 1 negatif → ganjil → B (mendekati target)", "(b) 0 negatif → genap → R (eksponensial)", "(c) 3 negatif → ganjil → B (dengan delay → osilasi)"], en: ["<div class=\"formula\">Count negative links: even → R, odd → B</div>", "(a) 1 negative → odd → B (goal seeking)", "(b) 0 negatives → even → R (exponential)", "(c) 3 negatives → odd → B (with delay → oscillation)"] }),
+    ans: { id: "(a) B; (b) R; (c) B.", en: "(a) B; (b) R; (c) B." } },
+  { lvl: 2, t: { id: "Mengecek loop di model beban kerja", en: "Checking loops in the workload model" },
+    q: { id: `<p>Dari CLD beban kerja, cek polaritas: (a) B2: Backlog → Work pressure (+), Work pressure → Effort (−), Effort → Completion rate (−), Completion rate → Backlog (−). (b) R1: Backlog → Work pressure (+), Work pressure → Work week (+), Work week → Energy (−), Energy → Productivity (+), Productivity → Completion rate (+), Completion rate → Backlog (−).</p>`, en: `<p>From the workload CLD, check polarity: (a) B2: Backlog → Work pressure (+), Work pressure → Effort (−), Effort → Completion rate (−), Completion rate → Backlog (−). (b) R1: Backlog → Work pressure (+), Work pressure → Work week (+), Work week → Energy (−), Energy → Productivity (+), Productivity → Completion rate (+), Completion rate → Backlog (−).</p>` },
+    steps: ST({ id: ["(a) Negatif: Pressure → Effort, Effort → Completion, Completion → Backlog = 3 → ganjil → B ✓", "(b) Negatif: Work week → Energy, Completion → Backlog = 2 → genap → R ✓", "Cek cerita (b): backlog naik → tekanan naik → jam kerja naik → energi turun → produktivitas turun → penyelesaian turun → backlog naik lagi"], en: ["(a) Negatives: Pressure → Effort, Effort → Completion, Completion → Backlog = 3 → odd → B ✓", "(b) Negatives: Work week → Energy, Completion → Backlog = 2 → even → R ✓", "Story check (b): backlog up → pressure up → workweek up → energy down → productivity down → completion down → backlog up again"] }),
+    ans: { id: "B2 balancing (3 negatif); R1 reinforcing (2 negatif) — cocok dengan label slide.", en: "B2 balancing (3 negatives); R1 reinforcing (2 negatives) — matching the slide labels." } },
+  { lvl: 2, t: { id: "Menggambar CLD dari cerita", en: "Drawing a CLD from a story" },
+    q: { id: `<p>Cerita: "Makin banyak pelanggan puas, makin banyak rekomendasi dari mulut ke mulut, sehingga pelanggan bertambah. Tetapi makin banyak pelanggan, antrean makin panjang, sehingga kepuasan turun." Tentukan variabel, link, tanda, dan jenis kedua loop. Pola apa yang mungkin muncul?</p>`, en: `<p>Story: "The more satisfied customers, the more word-of-mouth referrals, so customers grow. But the more customers, the longer the queue, so satisfaction falls." Identify variables, links, signs and both loop types. What pattern might appear?</p>` },
+    steps: ST({ id: ["Variabel: Pelanggan, Kepuasan, Rekomendasi, Antrean", "Loop 1: Pelanggan → (Kepuasan × jumlah) → Rekomendasi (+) → Pelanggan (+) → 0 negatif → R (tumbuh)", "Loop 2: Pelanggan → Antrean (+), Antrean → Kepuasan (−), Kepuasan → Rekomendasi (+), Rekomendasi → Pelanggan (+) → 1 negatif → B (membatasi)", "Pola: awalnya R dominan (tumbuh cepat), lalu B dominan saat antrean panjang → kurva S; jika keluhan tertunda (delay), bisa osilasi"], en: ["Variables: Customers, Satisfaction, Referrals, Queue", "Loop 1: Customers → Referrals (+) → Customers (+) → 0 negatives → R (growth)", "Loop 2: Customers → Queue (+), Queue → Satisfaction (−), Satisfaction → Referrals (+), Referrals → Customers (+) → 1 negative → B (limit)", "Pattern: R first (fast growth), then B when queues lengthen → S-curve; with delayed complaints, possibly oscillation"] }),
+    ans: { id: "Satu loop R (rekomendasi) dan satu loop B (antrean) → kemungkinan kurva S. Titik ungkit: tambah kapasitas sebelum antrean panjang.", en: "One R loop (referrals) and one B loop (queue) → likely an S-curve. Leverage: add capacity before queues lengthen." } }
+]);
+})();
+
 </script>
 <script>
 (function(){
