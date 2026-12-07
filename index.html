@@ -4123,9 +4123,10 @@ function lset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function course(id){return(window.COURSES||[]).find(function(c){return c.id===id})}
 function rng(seed){return function(){seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}}
 function shuffle(a,r){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
-/* UAS = weeks after the mid-term (UTS covered 1–7; MK3 & MK4 1–8) */
-var UTS={mk3:8,mk4:8};
-function weeks(cid){var c=course(cid);if(!c)return[];var f=UTS[cid]||7;return c.weeks.filter(function(w){return w.n>f}).sort(function(a,b){return a.n-b.n})}
+/* UAS material range per course (set by the user, 7 Dec 2026) */
+/* first week of UAS material per course (MK1 = all weeks; MK3 from 10) */
+var FROM={mk1:1,mk2:8,mk3:10,mk4:9,mk5:8,mk6:8};
+function weeks(cid){var c=course(cid);if(!c)return[];var f=FROM[cid]||8;return c.weeks.filter(function(w){return w.n>=f}).sort(function(a,b){return a.n-b.n})}
 function wr(cid){var ws=weeks(cid);if(!ws.length)return"";var a=ws[0].n,b=ws[ws.length-1].n;return E("Minggu ","Weeks ")+a+"–"+b}
 var TARGET=40; /* questions drawn from weekly quizzes; + 10 new = 50 */
 function bv(cid){return cid+":uas:v1:"+weeks(cid).map(function(w){return w.n}).join(".")}
@@ -4165,7 +4166,7 @@ window.__csCards=function(v,c){
   if(c){var bn=v.querySelector(".banner");if(!bn)return;
     bn.insertAdjacentHTML("afterend",'<div class="uts-entry uas-entry">'+card(c,false)+(c.id==="mk2"?fcard(false):"")+'</div>');return}
   var list=(window.COURSES||[]).map(function(cc){return card(cc,true)}).join("")+fcard(true);
-  var html='<section class="uts-home uas-home"><div class="sec-title"><h2>'+E("Persiapan UAS","Final-exam prep")+'</h2><span>'+E("50 soal PG + 5 essay tiap mata kuliah · materi setelah UTS (minggu 8–13; MK 3 &amp; MK 4: 9–13)","50 multiple-choice + 5 essays per course · material after the mid-term (weeks 8–13; MK 3 &amp; MK 4: 9–13)")+'</span></div><div class="uts-grid">'+list+'</div></section>';
+  var html='<section class="uts-home uas-home"><div class="sec-title"><h2>'+E("Persiapan UAS","Final-exam prep")+'</h2><span>'+E("50 soal PG + 5 essay tiap mata kuliah · MK 1: semua minggu · MK 2, 5, 6: mulai minggu 8 · MK 3: mulai minggu 10 · MK 4: mulai minggu 9","50 multiple-choice + 5 essays per course · MK 1: all weeks · MK 2, 5, 6: from week 8 · MK 3: from week 10 · MK 4: from week 9")+'</span></div><div class="uts-grid">'+list+'</div></section>';
   var u=v.querySelector(".uts-home");
   if(u)u.insertAdjacentHTML("beforebegin",html);else{var cg=v.querySelector(".cgrid");if(cg)cg.insertAdjacentHTML("beforebegin",html);else v.insertAdjacentHTML("beforeend",html)}
 };
@@ -4208,7 +4209,7 @@ function render(v,hs){
   if(!st){
     var b=best()[cid],N0=total(cid);
     wrap('<div class="banner"><span class="ico">'+ICO+'</span><div><span class="badge">'+esc(wr(cid))+'</span><h1>'+E("Kuis UAS","Final-exam quiz")+' · '+esc(c.code)+'</h1><p>'+esc(L(c.title))+'</p></div></div>'+tabs(cid,"pg")+
-      '<section class="uts-panel"><ul class="uts-rules"><li>'+E(N0+" soal pilihan ganda dari materi setelah UTS ("+wr(cid).toLowerCase()+").",N0+" multiple-choice questions from the material after the mid-term ("+wr(cid).toLowerCase()+").")+'</li><li>'+E(TARGET+" soal diambil acak dan merata dari kuis tiap minggu — setiap percobaan dapat soal yang berbeda — plus 10 soal baru lintas-minggu (hitungan & kasus).",TARGET+" questions are drawn at random, spread evenly, from each week's quiz — a different set every attempt — plus 10 new cross-week questions (calculations & cases).")+'</li><li>'+E("Tanpa batas waktu. Jawaban tersimpan otomatis.","No time limit. Answers save automatically.")+'</li><li>'+E("Kunci dan pembahasan muncul setelah selesai. Latihan essay ada di tab Essay.","Answers and explanations appear when you finish. Essay practice is in the Essay tab.")+'</li></ul>'+
+      '<section class="uts-panel"><ul class="uts-rules"><li>'+E(N0+" soal pilihan ganda dari materi UAS ("+wr(cid).toLowerCase()+").",N0+" multiple-choice questions from the final-exam material ("+wr(cid).toLowerCase()+").")+'</li><li>'+E(TARGET+" soal diambil acak dan merata dari kuis tiap minggu — setiap percobaan dapat soal yang berbeda — plus 10 soal baru lintas-minggu (hitungan & kasus).",TARGET+" questions are drawn at random, spread evenly, from each week's quiz — a different set every attempt — plus 10 new cross-week questions (calculations & cases).")+'</li><li>'+E("Tanpa batas waktu. Jawaban tersimpan otomatis.","No time limit. Answers save automatically.")+'</li><li>'+E("Kunci dan pembahasan muncul setelah selesai. Latihan essay ada di tab Essay.","Answers and explanations appear when you finish. Essay practice is in the Essay tab.")+'</li></ul>'+
       (b?'<p class="uts-best">'+E("Skor terbaikmu: ","Your best score: ")+'<b>'+b.s+'/'+b.n+'</b> ('+Math.round(b.s/b.n*100)+'%)</p>':'')+
       '<button class="btn" type="button" id="uasgo">'+E("Mulai kuis","Start quiz")+'</button></section>');
     v.querySelector("#uasgo").onclick=function(){setSt(cid,{seed:Math.floor(Math.random()*4e9)+1,ans:{},i:0});render(v,hs);scrollTo(0,0)};
