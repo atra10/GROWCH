@@ -4240,6 +4240,9 @@ var DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=
 function card(cc,full){var b=best()[cc.id],st=getSt(cc.id),N=total(cc.id),going=st&&!st.done;
   return'<a class="uts-card uas-card" href="#uas-'+cc.id+'" style="--c:var(--'+cc.id+')"><span class="uts-ic">'+ICO+'</span><span class="uts-tx"><small>'+E("Kuis UAS","Final-exam quiz")+' · '+N+' PG + 5 essay</small><b>'+esc(cc.code)+(full?" "+esc(L(cc.title)):"")+'</b>'+
   (going?'<i>'+E("Lanjutkan · ","Resume · ")+Object.keys(st.ans||{}).length+'/'+N+'</i>':b?'<i>'+E("Skor terbaik ","Best score ")+b.s+'/'+b.n+'</i>':'<i>'+esc(wr(cc.id))+'</i>')+'</span><span class="uts-go">→</span></a>'}
+var PCS={mk1:["pdf/cs-uas-mk1.pdf",5],mk3:["pdf/cs-uas-mk3.pdf",3]};
+function pcard(id,full){var c=course(id),f=PCS[id];if(!c||!f)return"";
+  return'<a class="uts-card uas-card" href="'+f[0]+'" target="_blank" rel="noopener" style="--c:var(--'+id+')"><span class="uts-ic">'+FX+'</span><span class="uts-tx"><small>'+E("Cheat sheet UAS (PDF)","Final cheat sheet (PDF)")+'</small><b>'+esc(c.code)+(full?" "+esc(L(c.title)):"")+'</b><i>'+E("Poin kunci, rumus, yang sering tertukar & kamus · "+f[1]+" hlm","Key points, formulas, look-alikes & glossary · "+f[1]+" pp")+'</i></span><span class="uts-go">→</span></a>'}
 function fcard(full){var c=course("mk2");if(!c)return"";
   return'<a class="uts-card uas-card" href="#rumus-mk2" style="--c:var(--mk2)"><span class="uts-ic">'+FX+'</span><span class="uts-tx"><small>'+E("Cheat sheet UAS","Final-exam cheat sheet")+'</small><b>'+esc(c.code)+(full?" "+E("Rumus & kamus","Formulas & glossary"):"")+'</b><i>'+E("Rumus, kamus simbol & contoh · ","Formulas, symbol glossary & examples · ")+esc(wr("mk2"))+'</i></span><span class="uts-go">→</span></a>'}
 
@@ -4248,8 +4251,8 @@ var prevCs=window.__csCards;
 window.__csCards=function(v,c){
   if(prevCs)prevCs(v,c);
   if(c){var bn=v.querySelector(".banner");if(!bn)return;
-    bn.insertAdjacentHTML("afterend",'<div class="uts-entry uas-entry">'+card(c,false)+(c.id==="mk2"?fcard(false):"")+'</div>');return}
-  var list=(window.COURSES||[]).map(function(cc){return card(cc,true)}).join("")+fcard(true);
+    bn.insertAdjacentHTML("afterend",'<div class="uts-entry uas-entry">'+card(c,false)+(c.id==="mk2"?fcard(false):"")+pcard(c.id,false)+'</div>');return}
+  var list=(window.COURSES||[]).map(function(cc){return card(cc,true)}).join("")+fcard(true)+pcard("mk1",true)+pcard("mk3",true);
   var html='<section class="uts-home uas-home"><div class="sec-title"><h2>'+E("Persiapan UAS","Final-exam prep")+'</h2><span>'+E("50 soal PG + 5 essay tiap mata kuliah · MK 1: semua minggu · MK 2, 5, 6: mulai minggu 8 · MK 3: mulai minggu 10 · MK 4: mulai minggu 9","50 multiple-choice + 5 essays per course · MK 1: all weeks · MK 2, 5, 6: from week 8 · MK 3: from week 10 · MK 4: from week 9")+'</span></div><div class="uts-grid">'+list+'</div></section>';
   var u=v.querySelector(".uts-home");
   if(u)u.insertAdjacentHTML("beforebegin",html);else{var cg=v.querySelector(".cgrid");if(cg)cg.insertAdjacentHTML("beforebegin",html);else v.insertAdjacentHTML("beforeend",html)}
@@ -4257,8 +4260,8 @@ window.__csCards=function(v,c){
 
 function tabs(cid,cur){
   var t=[["pg","#uas-"+cid,E("Pilihan ganda","Multiple choice")+" ("+total(cid)+")"],["es","#uas-"+cid+"-essay","Essay ("+(((window.UASE||{})[cid]||[]).length)+")"]];
-  if(cid==="mk2")t.push(["fx","#rumus-mk2",E("Rumus & kamus","Formulas & glossary")]);
-  return'<nav class="uas-tabs" aria-label="UAS">'+t.map(function(x){return'<a href="'+x[1]+'"'+(x[0]===cur?' aria-current="page"':'')+'>'+x[2]+'</a>'}).join("")+'</nav>'}
+  if(cid==="mk2")t.push(["fx","#rumus-mk2",E("Rumus & kamus","Formulas & glossary")]);if(PCS[cid])t.push(["cs",PCS[cid][0],E("Cheat sheet (PDF)","Cheat sheet (PDF)")]);
+  return'<nav class="uas-tabs" aria-label="UAS">'+t.map(function(x){return'<a href="'+x[1]+'"'+(x[0]==="cs"?' target="_blank" rel="noopener"':'')+(x[0]===cur?' aria-current="page"':'')+'>'+x[2]+'</a>'}).join("")+'</nav>'}
 function crumb(c,last){return'<div class="crumb uts-crumb"><a href="#">'+E("Beranda","Home")+'</a><span>›</span><a href="#'+c.id+'">'+esc(c.code)+' '+esc(L(c.title))+'</a><span>›</span><span>'+last+'</span></div>'}
 function para(s){return String(s||"").split("\n").map(function(p){return'<p>'+esc(p)+'</p>'}).join("")}
 
