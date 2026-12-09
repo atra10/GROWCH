@@ -546,5 +546,21 @@ async function adminRecap() {
   draw();
 }
 
+// Reload when a newer version is deployed (checked when the tab becomes visible again),
+// so members never use an old screen. Skipped while a dialog is open.
+let appTag = null;
+async function checkUpdate() {
+  try {
+    const r = await fetch("/app.js", { method: "HEAD", cache: "no-store" });
+    const tag = r.headers.get("etag") || r.headers.get("last-modified");
+    if (!tag) return;
+    if (appTag && tag !== appTag && !modal.open) location.reload();
+    appTag = tag;
+  } catch {}
+}
+checkUpdate();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(); });
+setInterval(checkUpdate, 5 * 60_000);
+
 window.closeModal = closeModal;
 boot();
