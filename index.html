@@ -1,4 +1,13 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1B3C53"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/icons/icon.svg"><link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Growch"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><style>/* UAS (1 Des 2026) */
+.uts-opt.right{border-color:#2f8a5b!important;background:color-mix(in srgb,#2f8a5b 13%,var(--surface))!important}
+.uts-opt.wrong{border-color:#c0473a!important;background:color-mix(in srgb,#c0473a 12%,var(--surface))!important}
+.uts-opt.dim{opacity:.6}.uts-opt:disabled{cursor:default}
+.uts-opt em{margin-left:auto;font-style:normal;font-size:12px;font-weight:800;padding-left:8px;white-space:nowrap}
+.uts-opt.right em{color:#2f8a5b}.uts-opt.wrong em{color:#c0473a}
+.uas-fb{margin-top:12px;border-radius:12px;padding:12px 14px;line-height:1.6;font-size:15px;border-left:4px solid}
+.uas-fb.ok{border-color:#2f8a5b;background:color-mix(in srgb,#2f8a5b 9%,var(--surface))}.uas-fb.no{border-color:#c0473a;background:color-mix(in srgb,#c0473a 8%,var(--surface))}
+.uas-fb b{color:var(--head)}
+
 .uas-tabs{display:flex;gap:6px;flex-wrap:wrap;background:var(--surface);border-radius:999px;box-shadow:0 0 0 1px var(--bd);padding:5px;align-self:flex-start}
 .uas-tabs a{padding:7px 14px;border-radius:999px;font-size:14px;font-weight:700;color:var(--muted);text-decoration:none}
 .uas-tabs a[aria-current]{background:var(--c);color:#fff}
@@ -4296,7 +4305,7 @@ function render(v,hs){
   if(!st){
     var b=best()[cid],N0=total(cid);
     wrap('<div class="banner"><span class="ico">'+ICO+'</span><div><span class="badge">'+esc(wr(cid))+'</span><h1>'+E("Kuis UAS","Final-exam quiz")+' · '+esc(c.code)+'</h1><p>'+esc(L(c.title))+'</p></div></div>'+tabs(cid,"pg")+
-      '<section class="uts-panel"><ul class="uts-rules"><li>'+E(N0+" soal pilihan ganda dari materi UAS ("+wr(cid).toLowerCase()+").",N0+" multiple-choice questions from the final-exam material ("+wr(cid).toLowerCase()+").")+'</li><li>'+E(TG(cid)+" soal diambil acak dan merata dari kuis tiap minggu — setiap percobaan dapat soal yang berbeda — plus "+((window.UASQ||{})[cid]||[]).length+" soal baru lintas-minggu (hitungan & kasus).",TG(cid)+" questions are drawn at random, spread evenly, from each week's quiz — a different set every attempt — plus "+((window.UASQ||{})[cid]||[]).length+" new cross-week questions (calculations & cases).")+'</li><li>'+E("Tanpa batas waktu. Jawaban tersimpan otomatis.","No time limit. Answers save automatically.")+'</li><li>'+E("Kunci dan pembahasan muncul setelah selesai. Latihan essay ada di tab Essay.","Answers and explanations appear when you finish. Essay practice is in the Essay tab.")+'</li></ul>'+
+      '<section class="uts-panel"><ul class="uts-rules"><li>'+E(N0+" soal pilihan ganda dari materi UAS ("+wr(cid).toLowerCase()+").",N0+" multiple-choice questions from the final-exam material ("+wr(cid).toLowerCase()+").")+'</li><li>'+E(TG(cid)+" soal diambil acak dan merata dari kuis tiap minggu — setiap percobaan dapat soal yang berbeda — plus "+((window.UASQ||{})[cid]||[]).length+" soal baru lintas-minggu (hitungan & kasus).",TG(cid)+" questions are drawn at random, spread evenly, from each week's quiz — a different set every attempt — plus "+((window.UASQ||{})[cid]||[]).length+" new cross-week questions (calculations & cases).")+'</li><li>'+E("Tanpa batas waktu. Jawaban tersimpan otomatis.","No time limit. Answers save automatically.")+'</li><li>'+E("Begitu kamu menjawab, langsung muncul benar/salah dan pembahasannya. Jawaban yang sudah dipilih tidak bisa diganti. Latihan essay ada di tab Essay.","As soon as you answer, you see whether it's right and the explanation. An answer can't be changed once picked. Essay practice is in the Essay tab.")+'</li></ul>'+
       (b?'<p class="uts-best">'+E("Skor terbaikmu: ","Your best score: ")+'<b>'+b.s+'/'+b.n+'</b> ('+Math.round(b.s/b.n*100)+'%)</p>':'')+
       '<button class="btn" type="button" id="uasgo">'+E("Mulai kuis","Start quiz")+'</button></section>');
     v.querySelector("#uasgo").onclick=function(){setSt(cid,{seed:Math.floor(Math.random()*4e9)+1,ans:{},i:0});render(v,hs);scrollTo(0,0)};
@@ -4322,14 +4331,16 @@ function render(v,hs){
   }
   var i=Math.min(Math.max(0,st.i||0),N-1),x=qs[i],opts=L(x.q.o),answered=Object.keys(st.ans).length,mine=st.ans[i];
   var grid=qs.map(function(_,k){return'<button type="button" class="uts-dot'+(st.ans[k]!=null?" done":"")+(k===i?" cur":"")+'" data-go="'+k+'">'+(k+1)+'</button>'}).join("");
-  wrap('<div class="uts-top"><b>'+E("Kuis UAS","Final")+' · '+esc(c.code)+'</b><span>'+answered+'/'+N+' '+E("terjawab","answered")+'</span></div><div class="uts-prog"><i style="width:'+(answered/N*100)+'%"></i></div>'+
+  var right=qs.filter(function(q,k){return st.ans[k]===q.q.a}).length;
+  wrap('<div class="uts-top"><b>'+E("Kuis UAS","Final")+' · '+esc(c.code)+'</b><span>'+answered+'/'+N+' '+E("terjawab","answered")+' · '+right+' '+E("benar","correct")+'</span></div><div class="uts-prog"><i style="width:'+(answered/N*100)+'%"></i></div>'+
     '<section class="uts-panel"><div class="uts-qh"><span class="uts-n">'+(i+1)+'</span><span class="uts-tag">'+E("Minggu ","Week ")+x.q.w+'</span>'+(x.q.nw?'<span class="uts-tag uas-new">'+E("Soal baru","New")+'</span>':'')+'</div><p class="uts-q big">'+esc(L(x.q.q))+'</p><div class="uts-opts">'+
-    x.ord.map(function(oi,k){return'<button type="button" class="uts-opt" data-o="'+oi+'" aria-pressed="'+(mine===oi)+'"><i>'+"ABCDE"[k]+'</i><span>'+esc(opts[oi])+'</span></button>'}).join("")+'</div>'+
+    x.ord.map(function(oi,k){var cls=mine==null?"":oi===x.q.a?" right":oi===mine?" wrong":" dim";return'<button type="button" class="uts-opt'+cls+'" data-o="'+oi+'" aria-pressed="'+(mine===oi)+'"'+(mine!=null?' disabled':'')+'><i>'+"ABCDE"[k]+'</i><span>'+esc(opts[oi])+'</span>'+(mine!=null&&oi===x.q.a?'<em>'+E("Jawaban benar","Correct answer")+'</em>':mine!=null&&oi===mine?'<em>'+E("Jawabanmu","Your answer")+'</em>':'')+'</button>'}).join("")+'</div>'+
+    (mine!=null?'<div class="uas-fb '+(mine===x.q.a?"ok":"no")+'" role="status"><b>'+(mine===x.q.a?E("Benar!","Correct!"):E("Belum tepat.","Not quite."))+'</b> '+esc(L(x.q.e))+'</div>':'')+
     '<div class="uts-nav"><button class="btn ghost" type="button" id="uasprev"'+(i===0?" disabled":"")+'>← '+E("Sebelumnya","Previous")+'</button>'+(i<N-1?'<button class="btn" type="button" id="uasnext">'+E("Berikutnya","Next")+' →</button>':'<button class="btn" type="button" id="uasfin">'+E("Selesai & lihat hasil","Finish & see results")+'</button>')+'</div></section>'+
     '<details class="uts-gridbox"'+(N-answered<=5&&answered<N?" open":"")+'><summary>'+E("Lompat ke soal","Jump to question")+'</summary><div class="uts-grid50">'+grid+'</div></details>'+
     '<div class="uts-finbar"><p id="uasmsg"></p><button class="btn ghost" type="button" id="uasfin2">'+E("Selesai & lihat hasil","Finish & see results")+'</button><button class="btn ghost" type="button" id="uasquit">'+E("Ulang dari awal","Start over")+'</button></div>');
   var go=function(k){st.i=k;delete st.quit;delete st.confirm;setSt(cid,st);render(v,hs);var p=v.querySelector(".uts-top");if(p&&p.getBoundingClientRect().top<0)p.scrollIntoView()};
-  v.querySelectorAll(".uts-opt").forEach(function(b){b.onclick=function(){st.ans[i]=+b.dataset.o;setSt(cid,st);if(i<N-1)setTimeout(function(){go(i+1)},180);else render(v,hs)}});
+  v.querySelectorAll(".uts-opt").forEach(function(b){b.onclick=function(){if(st.ans[i]!=null)return;st.ans[i]=+b.dataset.o;setSt(cid,st);render(v,hs);var f=v.querySelector(".uas-fb");if(f&&f.getBoundingClientRect().bottom>innerHeight)f.scrollIntoView({block:"nearest",behavior:"smooth"})}});
   var p=v.querySelector("#uasprev");if(p)p.onclick=function(){go(i-1)};
   var n=v.querySelector("#uasnext");if(n)n.onclick=function(){go(i+1)};
   v.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){go(+b.dataset.go)}});
