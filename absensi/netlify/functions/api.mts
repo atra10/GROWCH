@@ -91,7 +91,7 @@ async function myEvents(session: Session) {
 }
 
 async function checkin(req: Request, session: Session, context: Context) {
-  const body = await readBody<{ eventId?: string; photo?: string }>(req)
+  const body = await readBody<{ eventId?: string; photo?: string; note?: string }>(req)
   if (!body?.eventId || !body.photo) return fail("Foto bukti kehadiran wajib dilampirkan")
   const ev = (await store("events").get(body.eventId, { type: "json" })) as Event | null
   if (!ev) return fail("Kegiatan tidak ditemukan", 404)
@@ -116,6 +116,7 @@ async function checkin(req: Request, session: Session, context: Context) {
     ip: context.ip,
     userAgent: cleanText(req.headers.get("user-agent"), 300),
     photoBytes: bytes.length,
+    note: cleanText(body.note, 300) || undefined,
   }
   const { modified } = await store("attend").setJSON(key, record, { onlyIfNew: true })
   if (!modified) return fail("Anda sudah absen di kegiatan ini", 409)
@@ -283,7 +284,7 @@ async function roster(eventId: string) {
         exc.get(`${eventId}/${m.id}`, { type: "json" }) as Promise<Excuse | null>,
       ])
       const status: Status = a ? "hadir" : x ? x.status : eventState(ev) === "closed" ? "alpa" : "belum"
-      return { ...publicMember(m), status, at: a?.at ?? null, note: x?.note ?? "", ip: a?.ip ?? "" }
+      return { ...publicMember(m), status, at: a?.at ?? null, note: a?.note ?? x?.note ?? "", ip: a?.ip ?? "" }
     }),
   )
   return json({ event: { ...ev, state: eventState(ev) }, rows })

@@ -42,6 +42,7 @@ export type Attendance = {
   ip?: string
   userAgent?: string
   photoBytes: number
+  note?: string
 }
 
 export type Excuse = {

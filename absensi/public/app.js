@@ -197,6 +197,8 @@ function checkinDialog(ev) {
     <p class="small muted" style="margin:0 0 10px">Ambil foto langsung sebagai bukti kehadiran. Nama, kegiatan, dan waktu akan tercetak di foto.</p>
     <div class="cam" id="cam"><video id="video" playsinline muted></video></div>
     <p id="camMsg" class="small center" style="color:var(--alpa)"></p>
+    <label for="note" style="margin-top:4px">Keterangan (opsional)</label>
+    <input id="note" maxlength="300" placeholder="mis. datang terlambat karena hujan">
     <div class="row" style="justify-content:space-between;margin-top:10px">
       <button id="flip" type="button">Balik kamera</button>
       <div class="row">
@@ -230,7 +232,7 @@ function checkinDialog(ev) {
   $("#send").onclick = async () => {
     const btn = $("#send"); btn.disabled = true; btn.textContent = "Mengirim…";
     try {
-      const r = await api("/api/checkin", { method: "POST", body: { eventId: ev.id, photo } });
+      const r = await api("/api/checkin", { method: "POST", body: { eventId: ev.id, photo, note: $("#note").value } });
       closeModal();
       toast(`Absensi tercatat pukul ${fmtTime(r.at)}`);
       renderMember();
