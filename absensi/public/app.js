@@ -136,6 +136,9 @@ function changePinDialog() {
 }
 
 // ---------- member ----------
+const LABEL = { hadir: "Hadir", izin: "Izin/ALP", sakit: "Sakit", alpa: "Alpa", belum: "Belum" };
+const chip = (status) => `<span class="chip ${status}">${LABEL[status] || status}</span>`;
+
 async function renderMember() {
   setHeader();
   app.innerHTML = `<p class="muted center">Memuat kegiatan…</p>`;
@@ -144,6 +147,16 @@ async function renderMember() {
   const open = data.events.filter((e) => e.state === "open");
   const upcoming = data.events.filter((e) => e.state === "upcoming").reverse();
   const closed = data.events.filter((e) => e.state === "closed");
+  const actions = (e) => {
+    if (e.status === "hadir" || (e.photo && e.status !== "belum")) return chip(e.status);
+    if (e.state === "closed") return chip(e.status);
+    // Not sent yet (or only marked by admin): offer the three options.
+    const admin = e.status === "izin" || e.status === "sakit" ? `<div style="margin-bottom:6px">${chip(e.status)} <span class="small muted">dari admin</span></div>` : "";
+    return `${admin}<div class="row" style="justify-content:flex-end">
+      ${e.state === "open" ? `<button class="primary" data-kind="hadir" data-ev="${esc(e.id)}">Hadir</button>` : `<span class="chip upcoming">${STATE[e.state]}</span>`}
+      <button data-kind="izin" data-ev="${esc(e.id)}">Izin/ALP</button>
+      <button data-kind="sakit" data-ev="${esc(e.id)}">Sakit</button></div>`;
+  };
   const card = (e) => `
     <div class="card event">
       <div>
@@ -152,10 +165,8 @@ async function renderMember() {
         ${e.description ? `<div class="small" style="margin-top:6px">${esc(e.description)}</div>` : ""}
       </div>
       <div style="text-align:right">
-        ${e.status === "belum" && e.state === "open"
-          ? `<button class="primary" data-checkin="${esc(e.id)}">Absen sekarang</button>`
-          : e.status === "belum" ? `<span class="chip upcoming">${STATE[e.state]}</span>` : `<span class="chip ${e.status}">${e.status}</span>`}
-        ${e.status === "hadir" ? `<div><a href="#" class="small" data-photo="${esc(e.id)}">Lihat foto</a></div>` : ""}
+        ${actions(e)}
+        ${e.photo ? `<div><a href="#" class="small" data-photo="${esc(e.id)}">Lihat foto</a></div>` : ""}
       </div>
     </div>`;
   const total = closed.length;
@@ -164,10 +175,10 @@ async function renderMember() {
     <h1>Halo, ${esc(me.member.name)}</h1>
     <h2>Absensi dibuka</h2>
     ${open.length ? open.map(card).join("") : `<p class="muted">Tidak ada absensi yang sedang dibuka.</p>`}
-    ${upcoming.length ? `<h2>Akan datang</h2>${upcoming.map(card).join("")}` : ""}
+    ${upcoming.length ? `<h2>Akan datang</h2><p class="small muted" style="margin-top:-4px">Izin/ALP dan sakit sudah bisa dikirim sebelum absensi dibuka.</p>${upcoming.map(card).join("")}` : ""}
     <h2>Riwayat ${total ? `<span class="muted small">· hadir ${hadir} dari ${total} kegiatan</span>` : ""}</h2>
     ${closed.length ? closed.map(card).join("") : `<p class="muted">Belum ada riwayat.</p>`}`;
-  app.querySelectorAll("[data-checkin]").forEach((b) => (b.onclick = () => checkinDialog(data.events.find((e) => e.id === b.dataset.checkin))));
+  app.querySelectorAll("[data-kind]").forEach((b) => (b.onclick = () => checkinDialog(data.events.find((e) => e.id === b.dataset.ev), b.dataset.kind)));
   app.querySelectorAll("[data-photo]").forEach((a) => (a.onclick = (ev) => { ev.preventDefault(); showPhoto(`/api/photo/${encodeURIComponent(a.dataset.photo)}/${encodeURIComponent(me.member.id)}`); }));
 }
 
@@ -186,72 +197,97 @@ async function startCamera() {
     $("#camMsg").textContent = "";
     $("#snap").disabled = false;
   } catch (err) {
-    $("#camMsg").innerHTML = `Kamera tidak bisa dibuka. Izinkan akses kamera untuk situs ini di pengaturan browser, lalu coba lagi.<br><span class="muted small">${esc(err.name || err.message)}</span>`;
+    $("#camMsg").innerHTML = `Kamera tidak bisa dibuka. Izinkan akses kamera untuk situs ini di pengaturan browser, lalu coba lagi.${$("#pick") ? " Atau pilih foto dari galeri." : ""}<br><span class="muted small">${esc(err.name || err.message)}</span>`;
   }
 }
 
-function checkinDialog(ev) {
+function checkinDialog(ev, kind = "hadir") {
   let photo = null;
+  const isHadir = kind === "hadir";
+  const intro = isHadir
+    ? "Ambil foto langsung sebagai bukti kehadiran."
+    : kind === "sakit"
+      ? "Kirim foto bukti sakit, misalnya surat dokter atau foto kondisi Anda. Boleh ambil foto atau pilih dari galeri."
+      : "Kirim foto bukti izin/ALP, misalnya surat izin atau tangkapan layar. Boleh ambil foto atau pilih dari galeri.";
   openModal(`
-    <h3>Absen: ${esc(ev.title)}</h3>
-    <p class="small muted" style="margin:0 0 10px">Ambil foto langsung sebagai bukti kehadiran. Nama, kegiatan, dan waktu akan tercetak di foto.</p>
+    <h3>${LABEL[kind]}: ${esc(ev.title)}</h3>
+    <p class="small muted" style="margin:0 0 10px">${intro} Nama, kegiatan, status, dan waktu akan tercetak di foto.</p>
     <div class="cam" id="cam"><video id="video" playsinline muted></video></div>
     <p id="camMsg" class="small center" style="color:var(--alpa)"></p>
     <label for="note" style="margin-top:4px">Keterangan (opsional)</label>
-    <input id="note" maxlength="300" placeholder="mis. datang terlambat karena hujan">
+    <input id="note" maxlength="300" placeholder="${isHadir ? "mis. datang terlambat karena hujan" : kind === "sakit" ? "mis. demam, istirahat 2 hari" : "mis. acara keluarga"}">
     <div class="row" style="justify-content:space-between;margin-top:10px">
-      <button id="flip" type="button">Balik kamera</button>
       <div class="row">
-        <button id="retake" type="button" hidden>Foto ulang</button>
+        <button id="flip" type="button">Balik kamera</button>
+        ${isHadir ? "" : `<button id="pickBtn" type="button">Pilih dari galeri</button><input id="pick" type="file" accept="image/*" hidden>`}
+      </div>
+      <div class="row">
+        <button id="retake" type="button" hidden>Ulangi</button>
         <button id="snap" class="primary" type="button" disabled>Ambil foto</button>
-        <button id="send" class="primary" type="button" hidden>Kirim absensi</button>
+        <button id="send" class="primary" type="button" hidden>Kirim ${LABEL[kind]}</button>
       </div>
     </div>
     <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" onclick="closeModal()">Batal</button></div>`);
 
-  if (!navigator.mediaDevices?.getUserMedia) {
-    $("#camMsg").textContent = "Browser ini tidak mendukung kamera. Buka di Chrome atau Safari terbaru.";
-    return;
-  }
-  startCamera();
+  const showResult = (dataUrl) => {
+    photo = dataUrl;
+    stopCamera();
+    $("#cam").innerHTML = `<img src="${photo}" alt="Foto bukti">`;
+    $("#camMsg").textContent = "";
+    $("#snap").hidden = true; $("#send").hidden = false; $("#retake").hidden = false; $("#flip").disabled = true;
+  };
+  if (navigator.mediaDevices?.getUserMedia) startCamera();
+  else $("#camMsg").textContent = isHadir ? "Browser ini tidak mendukung kamera. Buka di Chrome atau Safari terbaru." : "Kamera tidak tersedia. Pilih foto dari galeri.";
+
   $("#flip").onclick = () => { facing = facing === "user" ? "environment" : "user"; if (!photo) startCamera(); };
   $("#snap").onclick = () => {
     const video = $("#video");
-    if (!video.videoWidth) return;
-    photo = capture(video, ev);
-    stopCamera();
-    $("#cam").innerHTML = `<img src="${photo}" alt="Foto bukti kehadiran">`;
-    $("#snap").hidden = true; $("#send").hidden = false; $("#retake").hidden = false; $("#flip").disabled = true;
+    if (!video?.videoWidth) return;
+    showResult(stamp(video, video.videoWidth, video.videoHeight, facing === "user", ev, kind));
   };
+  if (!isHadir) {
+    $("#pickBtn").onclick = () => $("#pick").click();
+    $("#pick").onchange = () => {
+      const file = $("#pick").files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { showResult(stamp(img, img.naturalWidth, img.naturalHeight, false, ev, kind)); URL.revokeObjectURL(url); };
+      img.onerror = () => toast("File tersebut bukan gambar yang bisa dibuka", true);
+      img.src = url;
+    };
+  }
   $("#retake").onclick = () => {
     photo = null;
     $("#cam").innerHTML = `<video id="video" playsinline muted></video>`;
     $("#snap").hidden = false; $("#snap").disabled = true; $("#send").hidden = true; $("#retake").hidden = true; $("#flip").disabled = false;
-    startCamera();
+    if (navigator.mediaDevices?.getUserMedia) startCamera();
   };
   $("#send").onclick = async () => {
     const btn = $("#send"); btn.disabled = true; btn.textContent = "Mengirim…";
     try {
-      const r = await api("/api/checkin", { method: "POST", body: { eventId: ev.id, photo, note: $("#note").value } });
+      const r = await api("/api/checkin", { method: "POST", body: { eventId: ev.id, photo, note: $("#note").value, status: kind } });
       closeModal();
-      toast(`Absensi tercatat pukul ${fmtTime(r.at)}`);
+      toast(`${LABEL[kind]} tercatat pukul ${fmtTime(r.at)}`);
       renderMember();
-    } catch (err) { toast(err.message, true); btn.disabled = false; btn.textContent = "Kirim absensi"; }
+    } catch (err) { toast(err.message, true); btn.disabled = false; btn.textContent = `Kirim ${LABEL[kind]}`; }
   };
 }
 
-function capture(video, ev) {
+// Draws a camera frame or picked image, shrinks it, and stamps name, event, status and time on it.
+function stamp(source, sw, sh, mirror, ev, kind) {
   const max = 1280;
-  const scale = Math.min(1, max / Math.max(video.videoWidth, video.videoHeight));
-  const w = Math.round(video.videoWidth * scale), h = Math.round(video.videoHeight * scale);
+  const scale = Math.min(1, max / Math.max(sw, sh));
+  const w = Math.round(sw * scale), h = Math.round(sh * scale);
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
   const g = c.getContext("2d");
-  if (facing === "user") { g.translate(w, 0); g.scale(-1, 1); }
-  g.drawImage(video, 0, 0, w, h);
+  g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
+  if (mirror) { g.translate(w, 0); g.scale(-1, 1); }
+  g.drawImage(source, 0, 0, w, h);
   g.setTransform(1, 0, 0, 1, 0, 0);
   const fs = Math.max(14, Math.round(w / 34));
-  const lines = [`${me.member.name} (${me.member.code})`, ev.title, new Date().toLocaleString("id-ID", { dateStyle: "full", timeStyle: "medium" })];
+  const lines = [`${me.member.name} (${me.member.code})`, `${LABEL[kind]} · ${ev.title}`, new Date().toLocaleString("id-ID", { dateStyle: "full", timeStyle: "medium" })];
   const pad = fs * 0.6, boxH = lines.length * fs * 1.3 + pad * 2;
   g.fillStyle = "rgba(0,0,0,.55)";
   g.fillRect(0, h - boxH, w, boxH);
@@ -296,7 +332,7 @@ async function adminEvents() {
           <div class="meta">${e.location ? esc(e.location) + " · " : ""}${fmt(e.opensAt)} – ${fmt(e.closesAt)}</div>
           <div class="bar"><i style="width:${data.totalMembers ? Math.round((e.hadir / data.totalMembers) * 100) : 0}%"></i></div>
         </div>
-        <div style="text-align:right;min-width:90px"><b style="font-size:20px">${e.hadir}</b><span class="muted">/${data.totalMembers}</span><div class="small muted">hadir${e.excused ? ` · ${e.excused} izin/sakit` : ""}</div></div>
+        <div style="text-align:right;min-width:90px"><b style="font-size:20px">${e.hadir}</b><span class="muted">/${data.totalMembers}</span><div class="small muted">hadir${e.excused ? ` · ${e.excused} izin/ALP/sakit` : ""}</div></div>
       </div>`).join("") : `<p class="muted">Belum ada kegiatan.</p>`}</div>`;
   $("#newEv").onclick = () => eventDialog();
   pane.querySelectorAll("[data-ev]").forEach((c) => (c.onclick = () => adminRoster(c.dataset.ev)));
@@ -345,13 +381,13 @@ async function adminRoster(id, filter = "all") {
     <p class="muted small" style="margin-top:-8px">${ev.location ? esc(ev.location) + " · " : ""}${fmt(ev.opensAt)} – ${fmt(ev.closesAt)}</p>
     <div class="stats">
       <div class="stat"><b>${count("hadir")}</b><span>Hadir</span></div>
-      <div class="stat"><b>${count("izin")}</b><span>Izin</span></div>
+      <div class="stat"><b>${count("izin")}</b><span>Izin/ALP</span></div>
       <div class="stat"><b>${count("sakit")}</b><span>Sakit</span></div>
       <div class="stat"><b>${count(ev.state === "closed" ? "alpa" : "belum")}</b><span>${ev.state === "closed" ? "Alpa" : "Belum absen"}</span></div>
     </div>
     <div class="row noprint" style="margin-bottom:10px">
       <select id="filter" style="width:auto">
-        ${["all", "hadir", "izin", "sakit", "belum", "alpa"].map((s) => `<option value="${s}" ${s === filter ? "selected" : ""}>${s === "all" ? "Semua status" : s[0].toUpperCase() + s.slice(1)}</option>`).join("")}
+        ${["all", "hadir", "izin", "sakit", "belum", "alpa"].map((s) => `<option value="${s}" ${s === filter ? "selected" : ""}>${s === "all" ? "Semua status" : LABEL[s]}</option>`).join("")}
       </select>
       <select id="unit" style="width:auto">
         <option value="">Semua grup/elemen</option>
@@ -366,12 +402,12 @@ async function adminRoster(id, filter = "all") {
         <tr data-name="${esc((r.name + " " + r.code).toLowerCase())}" data-unit="${esc(r.unit)}">
           <td>${esc(r.code)}</td>
           <td>${esc(r.name)}${r.unit ? `<div class="small muted">${esc(r.unit)}</div>` : ""}${r.note ? `<div class="small muted">Ket: ${esc(r.note)}</div>` : ""}</td>
-          <td><span class="chip ${r.status}">${r.status}</span></td>
+          <td>${chip(r.status)}${r.byMember ? `<div class="small muted">dikirim anggota</div>` : ""}</td>
           <td class="small">${r.at ? fmtTime(r.at) : "–"}</td>
-          <td>${r.status === "hadir" ? `<img class="thumb" loading="lazy" src="${photoUrl(r)}" data-big="${esc(r.id)}" alt="">` : ""}</td>
+          <td>${r.photo ? `<img class="thumb" loading="lazy" src="${photoUrl(r)}" data-big="${esc(r.id)}" alt="">` : ""}</td>
           <td class="noprint">${r.status === "hadir" ? "" : `<select data-ex="${esc(r.id)}" style="width:auto;padding:6px">
             <option value="">${ev.state === "closed" ? "Alpa" : "Belum"}</option>
-            <option value="izin" ${r.status === "izin" ? "selected" : ""}>Izin</option>
+            <option value="izin" ${r.status === "izin" ? "selected" : ""}>Izin/ALP</option>
             <option value="sakit" ${r.status === "sakit" ? "selected" : ""}>Sakit</option></select>`}</td>
         </tr>`).join("")}</tbody>
     </table></div>`;
@@ -400,7 +436,7 @@ async function adminRoster(id, filter = "all") {
     try { await api(`/api/admin/events/${ev.id}`, { method: "DELETE" }); toast("Kegiatan dihapus"); adminEvents(); } catch (err) { toast(err.message, true); }
   };
   $("#csv").onclick = () => download(`absensi-${ev.title.replace(/[^\w-]+/g, "_")}.csv`,
-    toCsv([["Kode", "Nama", "Email", "Unit", "Status", "Waktu absen", "Keterangan"], ...rows.map((r) => [r.code, r.name, r.email, r.unit, r.status, r.at ? new Date(r.at).toLocaleString("id-ID") : "", r.note])]));
+    toCsv([["Kode", "Nama", "Email", "Unit", "Status", "Waktu absen", "Keterangan"], ...rows.map((r) => [r.code, r.name, r.email, r.unit, LABEL[r.status], r.at ? new Date(r.at).toLocaleString("id-ID") : "", r.note])]));
   pane.querySelectorAll("[data-big]").forEach((img) => (img.onclick = () => {
     const r = rows.find((x) => x.id === img.dataset.big);
     showPhoto(img.src, `${r.name} · ${fmtTime(r.at)}`);
@@ -502,7 +538,7 @@ async function adminRecap() {
       <p class="muted small">${events} kegiatan yang sudah dibuka. Urutkan:
         <a href="#" data-sort="code">kode</a> · <a href="#" data-sort="name">nama</a> · <a href="#" data-sort="pct">kehadiran terendah</a></p>
       <div class="table-wrap"><table>
-        <thead><tr><th>Kode</th><th>Nama</th><th class="num">Hadir</th><th class="num">Izin</th><th class="num">Sakit</th><th class="num">Alpa</th><th class="num">%</th></tr></thead>
+        <thead><tr><th>Kode</th><th>Nama</th><th class="num">Hadir</th><th class="num">Izin/ALP</th><th class="num">Sakit</th><th class="num">Alpa</th><th class="num">%</th></tr></thead>
         <tbody>${sorted.map((r) => `<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td class="num">${r.hadir}</td><td class="num">${r.izin}</td><td class="num">${r.sakit}</td><td class="num">${r.alpa}</td><td class="num"><b>${pct(r)}%</b></td></tr>`).join("")}</tbody>
       </table></div>`;
     pane.querySelectorAll("[data-sort]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); sortKey = a.dataset.sort; draw(); }));

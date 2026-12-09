@@ -26,6 +26,7 @@ import {
 const MAX_PHOTO_BYTES = 3 * 1024 * 1024
 
 type Status = "hadir" | "izin" | "sakit" | "alpa" | "belum"
+const LABEL: Record<Status, string> = { hadir: "Hadir", izin: "Izin/ALP", sakit: "Sakit", alpa: "Alpa", belum: "Belum" }
 
 async function statusMap(eventId?: string) {
   const [att, exc] = await Promise.all([pairs("attend", eventId), pairs("excuse", eventId)])
@@ -83,20 +84,25 @@ async function me(session: Session) {
 }
 
 async function myEvents(session: Session) {
-  const [events, status] = await Promise.all([allEvents(), statusMap()])
+  const [events, status, photos] = await Promise.all([allEvents(), statusMap(), pairs("photos")])
+  const mine = new Set(photos.filter((p) => p.memberId === session.sub).map((p) => p.eventId))
   return json({
     now: new Date().toISOString(),
-    events: events.map((e) => ({ ...e, state: eventState(e), status: status(e, session.sub) })),
+    events: events.map((e) => ({ ...e, state: eventState(e), status: status(e, session.sub), photo: mine.has(e.id) })),
   })
 }
 
 async function checkin(req: Request, session: Session, context: Context) {
-  const body = await readBody<{ eventId?: string; photo?: string; note?: string }>(req)
-  if (!body?.eventId || !body.photo) return fail("Foto bukti kehadiran wajib dilampirkan")
+  const body = await readBody<{ eventId?: string; photo?: string; note?: string; status?: string }>(req)
+  const kind = body?.status ?? "hadir"
+  if (kind !== "hadir" && kind !== "izin" && kind !== "sakit") return fail("Pilihan tidak valid")
+  if (!body?.eventId || !body.photo) return fail("Foto bukti wajib dilampirkan")
   const ev = (await store("events").get(body.eventId, { type: "json" })) as Event | null
   if (!ev) return fail("Kegiatan tidak ditemukan", 404)
   const state = eventState(ev)
-  if (state !== "open") return fail(state === "upcoming" ? "Absensi kegiatan ini belum dibuka" : "Absensi kegiatan ini sudah ditutup")
+  if (state === "closed") return fail("Absensi kegiatan ini sudah ditutup")
+  // Izin/ALP and sakit may be sent before the event opens; hadir only while it is open.
+  if (kind === "hadir" && state !== "open") return fail("Absensi kegiatan ini belum dibuka")
 
   const m = body.photo.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/)
   if (!m) return fail("Format foto tidak valid")
@@ -106,9 +112,27 @@ async function checkin(req: Request, session: Session, context: Context) {
   }
 
   const key = `${ev.id}/${session.sub}`
-  if (await store("attend").getMetadata(key)) return fail("Anda sudah absen di kegiatan ini", 409)
+  const done = "Anda sudah mengirim absensi untuk kegiatan ini"
+  if (await store("attend").getMetadata(key)) return fail(done, 409)
+  const prev = (await store("excuse").get(key, { type: "json" })) as Excuse | null
+  if (prev?.byMember) return fail(done, 409)
 
   await store("photos").set(key, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length) as ArrayBuffer)
+
+  if (kind !== "hadir") {
+    const x: Excuse = {
+      eventId: ev.id,
+      memberId: session.sub,
+      status: kind,
+      note: cleanText(body.note, 300) || undefined,
+      at: new Date().toISOString(),
+      byMember: true,
+      photoBytes: bytes.length,
+      ip: context.ip,
+    }
+    await store("excuse").setJSON(key, x)
+    return json({ ok: true, at: x.at, status: kind })
+  }
   const record: Attendance = {
     eventId: ev.id,
     memberId: session.sub,
@@ -119,10 +143,10 @@ async function checkin(req: Request, session: Session, context: Context) {
     note: cleanText(body.note, 300) || undefined,
   }
   const { modified } = await store("attend").setJSON(key, record, { onlyIfNew: true })
-  if (!modified) return fail("Anda sudah absen di kegiatan ini", 409)
+  if (!modified) return fail(done, 409)
   // Separate small store so the full recap can read only the notes, not every attendance record.
   if (record.note) await store("notes").setJSON(key, { note: record.note })
-  return json({ ok: true, at: record.at })
+  return json({ ok: true, at: record.at, status: "hadir" })
 }
 
 async function changePin(req: Request, session: Session) {
@@ -286,7 +310,16 @@ async function roster(eventId: string) {
         exc.get(`${eventId}/${m.id}`, { type: "json" }) as Promise<Excuse | null>,
       ])
       const status: Status = a ? "hadir" : x ? x.status : eventState(ev) === "closed" ? "alpa" : "belum"
-      return { ...publicMember(m), status, at: a?.at ?? null, note: a?.note ?? x?.note ?? "", ip: a?.ip ?? "" }
+      const fromMember = !a && !!x?.byMember
+      return {
+        ...publicMember(m),
+        status,
+        at: a?.at ?? (fromMember ? x!.at : null),
+        note: a?.note ?? x?.note ?? "",
+        ip: a?.ip ?? (fromMember ? x!.ip ?? "" : ""),
+        photo: !!a || (fromMember && !!x!.photoBytes),
+        byMember: fromMember,
+      }
     }),
   )
   return json({ event: { ...ev, state: eventState(ev) }, rows })
@@ -296,12 +329,18 @@ async function setExcuse(req: Request, eventId: string) {
   const body = await readBody<{ memberId?: string; status?: string | null; note?: string }>(req)
   if (!body?.memberId) return fail("Data tidak valid")
   const key = `${eventId}/${body.memberId}`
+  const prev = (await store("excuse").get(key, { type: "json" })) as Excuse | null
   if (!body.status) {
     await store("excuse").delete(key)
+    // Remove the member's proof photo too, unless it belongs to a hadir check-in.
+    if (prev?.byMember && !(await store("attend").getMetadata(key))) await store("photos").delete(key)
     return json({ ok: true })
   }
   if (body.status !== "izin" && body.status !== "sakit") return fail("Status harus izin atau sakit")
-  const x: Excuse = { eventId, memberId: body.memberId, status: body.status, note: cleanText(body.note, 300) || undefined, at: new Date().toISOString() }
+  const note = cleanText(body.note, 300)
+  const x: Excuse = prev?.byMember
+    ? { ...prev, status: body.status, note: note || prev.note }
+    : { eventId, memberId: body.memberId, status: body.status, note: note || undefined, at: new Date().toISOString() }
   await store("excuse").setJSON(key, x)
   return json({ ok: true })
 }
@@ -345,7 +384,7 @@ async function exportCsv() {
   const [events, members, status, notes] = await Promise.all([allEvents(), allMembers(), statusMap(), noteMap()])
   const ordered = [...events].reverse()
   const head = ["Kode", "Nama", "Email", "Unit", ...ordered.flatMap((e) => [`${e.title} (${e.opensAt.slice(0, 10)})`, "Keterangan"])]
-  const lines = [head, ...members.map((m) => [m.code, m.name, m.email ?? "", m.unit ?? "", ...ordered.flatMap((e) => [status(e, m.id), notes.get(`${e.id}/${m.id}`) ?? ""])])]
+  const lines = [head, ...members.map((m) => [m.code, m.name, m.email ?? "", m.unit ?? "", ...ordered.flatMap((e) => [LABEL[status(e, m.id)], notes.get(`${e.id}/${m.id}`) ?? ""])])]
   const csv = "﻿" + lines.map((r) => r.map(csvCell).join(",")).join("\r\n")
   return new Response(csv, {
     headers: {

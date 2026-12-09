@@ -51,6 +51,10 @@ export type Excuse = {
   status: "izin" | "sakit"
   note?: string
   at: string
+  // Set when the member submitted it themself (with a photo as proof).
+  byMember?: boolean
+  photoBytes?: number
+  ip?: string
 }
 
 export type Session = { sub: string; role: "member" | "admin"; exp: number }
