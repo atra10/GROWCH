@@ -90,13 +90,13 @@ async function renderLogin(error) {
     <form id="loginForm">
       ${adminMode
         ? `<label for="pw">Kata sandi admin</label><input id="pw" type="password" autocomplete="current-password" required>`
-        : `<label for="code">Kode anggota</label><input id="code" autocomplete="username" placeholder="mis. A001" required autocapitalize="characters">
+        : `<label for="code">Kode anggota (No Serdik)</label><input id="code" autocomplete="username" placeholder="mis. 130" inputmode="numeric" required autocapitalize="characters">
            <label for="pin">PIN (6 angka)</label><input id="pin" type="password" inputmode="numeric" pattern="\\d{6}" maxlength="6" autocomplete="current-password" required>`}
       <button class="primary big" type="submit">Masuk</button>
     </form>
     <p class="small muted center" style="margin-top:16px">${adminMode
       ? '<a href="#" id="toMember">Masuk sebagai anggota</a>'
-      : 'Kode dan PIN dibagikan oleh admin. · <a href="#admin" id="toAdmin">Admin</a>'}</p>
+      : 'Kode anggota = No Serdik. PIN awal = No Serdik + 001. · <a href="#admin" id="toAdmin">Admin</a>'}</p>
   </div>`;
   if (error) toast(error, true);
   $("#toAdmin")?.addEventListener("click", () => setTimeout(() => renderLogin(), 0));
@@ -435,7 +435,7 @@ async function adminMembers() {
   pane.querySelectorAll("[data-edit]").forEach((b) => (b.onclick = () => editMemberDialog(byId(b.dataset.edit))));
   pane.querySelectorAll("[data-reset]").forEach((b) => (b.onclick = async () => {
     const m = byId(b.dataset.reset);
-    if (!confirm(`Buat PIN baru untuk ${m.name}? PIN lama tidak berlaku lagi.`)) return;
+    if (!confirm(`Kembalikan PIN ${m.name} ke PIN awal? PIN yang sekarang tidak berlaku lagi.`)) return;
     try { const r = await api(`/api/admin/members/${m.id}/reset-pin`, { method: "POST" }); showPins([{ ...m, pin: r.pin }]); } catch (err) { toast(err.message, true); }
   }));
   pane.querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => {
@@ -464,7 +464,7 @@ function addMembersDialog() {
 function showPins(list) {
   const csv = toCsv([["Kode", "Nama", "Email", "Unit", "PIN"], ...list.map((m) => [m.code, m.name, m.email, m.unit, m.pin])]);
   openModal(`<h3>Kode &amp; PIN anggota</h3>
-    <p class="note"><b>Simpan sekarang.</b> PIN hanya ditampilkan sekali ini. Bagikan kode dan PIN ke masing-masing anggota secara pribadi. Jika hilang, gunakan Reset PIN.</p>
+    <p class="note">PIN awal = No Serdik + 001 (mis. kode 130 → PIN 130001). Minta setiap anggota segera mengganti PIN lewat tombol <b>Ganti PIN</b> setelah masuk pertama kali. Reset PIN mengembalikan ke PIN awal ini.</p>
     <div class="table-wrap" style="max-height:45vh;margin-top:10px"><table class="pinlist"><thead><tr><th>Kode</th><th>Nama</th><th>PIN</th></tr></thead>
     <tbody>${list.map((m) => `<tr><td>${esc(m.code)}</td><td style="font-family:inherit">${esc(m.name)}</td><td><b>${esc(m.pin)}</b></td></tr>`).join("")}</tbody></table></div>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button id="dl" class="primary">Unduh CSV</button><button onclick="closeModal()">Selesai</button></div>`);

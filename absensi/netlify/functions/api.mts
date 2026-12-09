@@ -59,6 +59,12 @@ function cleanText(v: unknown, max = 200) {
   return String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max)
 }
 
+// Default PIN rule: 3-digit No Serdik + "001" (e.g. code 130 -> PIN 130001).
+// Codes that are not 3 digits get a random PIN.
+function defaultPin(code: string) {
+  return /^\d{3}$/.test(code) ? `${code}001` : newPin()
+}
+
 function nextCode(existing: Set<string>, n: number) {
   let code: string
   do {
@@ -151,7 +157,7 @@ async function addMembers(req: Request) {
     let code = cleanText(x.code, 20).toUpperCase().replace(/[^A-Z0-9-]/g, "")
     if (!code || codes.has(code)) ({ code, n } = nextCode(codes, n))
     codes.add(code)
-    const pin = newPin()
+    const pin = defaultPin(code)
     const { salt, hash } = hashPin(pin)
     const m: Member = {
       id: newId(),
@@ -194,7 +200,7 @@ async function resetPin(id: string) {
   const s = store("members")
   const m = (await s.get(id, { type: "json" })) as Member | null
   if (!m) return fail("Anggota tidak ditemukan", 404)
-  const pin = newPin()
+  const pin = defaultPin(m.code)
   const { salt, hash } = hashPin(pin)
   await s.setJSON(id, { ...m, pinSalt: salt, pinHash: hash })
   return json({ code: m.code, name: m.name, pin })

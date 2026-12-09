@@ -6,7 +6,7 @@ waktu tercetak di foto, dan waktu absen dicatat oleh server.
 
 - **Anggota**: masuk dengan kode anggota + PIN 6 angka (atau Truth SSO setelah diaktifkan),
   absen di kegiatan yang sedang dibuka, melihat riwayat, mengganti PIN.
-- **Admin** (`/#admin`): menambah anggota (bisa tempel 82 nama sekaligus dari Excel), membuat
+- **Admin** (`/#admin`): menambah anggota (bisa tempel 82 nama sekaligus dari Excel; kode = No Serdik, PIN awal = No Serdik + 001), membuat
   kegiatan dengan jam buka/tutup absensi, melihat siapa yang hadir beserta fotonya, menandai
   izin/sakit, rekap persentase kehadiran, unduh CSV, cetak.
 
