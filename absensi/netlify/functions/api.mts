@@ -1,0 +1,377 @@
+// Main API for members and admin.
+import type { Config, Context } from "@netlify/functions"
+import {
+  type Attendance,
+  type Event,
+  type Excuse,
+  type Member,
+  type Session,
+  allEvents,
+  allMembers,
+  checkPin,
+  eventState,
+  fail,
+  hashPin,
+  json,
+  newId,
+  newPin,
+  pairs,
+  publicMember,
+  readSession,
+  sameOrigin,
+  store,
+} from "../../lib/core.mts"
+
+const MAX_PHOTO_BYTES = 3 * 1024 * 1024
+
+type Status = "hadir" | "izin" | "sakit" | "alpa" | "belum"
+
+async function statusMap(eventId?: string) {
+  const [att, exc] = await Promise.all([pairs("attend", eventId), pairs("excuse", eventId)])
+  const present = new Set(att.map((p) => `${p.eventId}/${p.memberId}`))
+  const excused = new Map<string, string>()
+  // excuse status is needed, so read those records (few)
+  const s = store("excuse")
+  await Promise.all(
+    exc.map(async (p) => {
+      const e = (await s.get(`${p.eventId}/${p.memberId}`, { type: "json" })) as Excuse | null
+      if (e) excused.set(`${p.eventId}/${p.memberId}`, e.status)
+    }),
+  )
+  return (ev: Event, memberId: string): Status => {
+    const k = `${ev.id}/${memberId}`
+    if (present.has(k)) return "hadir"
+    const x = excused.get(k)
+    if (x) return x as Status
+    return eventState(ev) === "closed" ? "alpa" : "belum"
+  }
+}
+
+async function readBody<T>(req: Request): Promise<T | null> {
+  try {
+    return (await req.json()) as T
+  } catch {
+    return null
+  }
+}
+
+function cleanText(v: unknown, max = 200) {
+  return String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max)
+}
+
+function nextCode(existing: Set<string>, n: number) {
+  let code: string
+  do {
+    code = `A${String(n++).padStart(3, "0")}`
+  } while (existing.has(code))
+  return { code, n }
+}
+
+// ---------- member routes ----------
+async function me(session: Session) {
+  if (session.role === "admin") return json({ role: "admin" })
+  const m = (await store("members").get(session.sub, { type: "json" })) as Member | null
+  if (!m) return fail("Akun tidak ditemukan", 401)
+  return json({ role: "member", member: publicMember(m) })
+}
+
+async function myEvents(session: Session) {
+  const [events, status] = await Promise.all([allEvents(), statusMap()])
+  return json({
+    now: new Date().toISOString(),
+    events: events.map((e) => ({ ...e, state: eventState(e), status: status(e, session.sub) })),
+  })
+}
+
+async function checkin(req: Request, session: Session, context: Context) {
+  const body = await readBody<{ eventId?: string; photo?: string }>(req)
+  if (!body?.eventId || !body.photo) return fail("Foto bukti kehadiran wajib dilampirkan")
+  const ev = (await store("events").get(body.eventId, { type: "json" })) as Event | null
+  if (!ev) return fail("Kegiatan tidak ditemukan", 404)
+  const state = eventState(ev)
+  if (state !== "open") return fail(state === "upcoming" ? "Absensi kegiatan ini belum dibuka" : "Absensi kegiatan ini sudah ditutup")
+
+  const m = body.photo.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/)
+  if (!m) return fail("Format foto tidak valid")
+  const bytes = Buffer.from(m[1], "base64")
+  if (bytes.length < 2000 || bytes.length > MAX_PHOTO_BYTES || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
+    return fail("Foto tidak valid atau terlalu besar")
+  }
+
+  const key = `${ev.id}/${session.sub}`
+  if (await store("attend").getMetadata(key)) return fail("Anda sudah absen di kegiatan ini", 409)
+
+  await store("photos").set(key, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length) as ArrayBuffer)
+  const record: Attendance = {
+    eventId: ev.id,
+    memberId: session.sub,
+    at: new Date().toISOString(),
+    ip: context.ip,
+    userAgent: cleanText(req.headers.get("user-agent"), 300),
+    photoBytes: bytes.length,
+  }
+  const { modified } = await store("attend").setJSON(key, record, { onlyIfNew: true })
+  if (!modified) return fail("Anda sudah absen di kegiatan ini", 409)
+  return json({ ok: true, at: record.at })
+}
+
+async function changePin(req: Request, session: Session) {
+  const body = await readBody<{ oldPin?: string; newPin?: string }>(req)
+  const s = store("members")
+  const m = (await s.get(session.sub, { type: "json" })) as Member | null
+  if (!m || !body) return fail("Data tidak valid")
+  if (!checkPin(String(body.oldPin ?? ""), m.pinSalt, m.pinHash)) return fail("PIN lama salah", 401)
+  if (!/^\d{6}$/.test(String(body.newPin ?? ""))) return fail("PIN baru harus 6 angka")
+  const { salt, hash } = hashPin(String(body.newPin))
+  await s.setJSON(m.id, { ...m, pinSalt: salt, pinHash: hash })
+  return json({ ok: true })
+}
+
+async function photo(session: Session, eventId: string, memberId: string) {
+  if (session.role !== "admin" && session.sub !== memberId) return fail("Tidak diizinkan", 403)
+  const data = await store("photos").get(`${eventId}/${memberId}`, { type: "arrayBuffer" })
+  if (!data) return new Response("Not found", { status: 404 })
+  return new Response(data, { headers: { "content-type": "image/jpeg", "cache-control": "private, max-age=3600" } })
+}
+
+// ---------- admin routes ----------
+async function addMembers(req: Request) {
+  const body = await readBody<{ members?: { name?: string; code?: string; email?: string; unit?: string }[] }>(req)
+  const input = (body?.members ?? []).filter((x) => cleanText(x.name))
+  if (!input.length) return fail("Tidak ada nama anggota")
+  if (input.length > 300) return fail("Maksimal 300 anggota sekali tambah")
+
+  const existing = await allMembers()
+  const codes = new Set(existing.map((m) => m.code.toUpperCase()))
+  let n = existing.length + 1
+  const created: { code: string; name: string; email: string; unit: string; pin: string }[] = []
+  const s = store("members")
+
+  for (const x of input) {
+    let code = cleanText(x.code, 20).toUpperCase().replace(/[^A-Z0-9-]/g, "")
+    if (!code || codes.has(code)) ({ code, n } = nextCode(codes, n))
+    codes.add(code)
+    const pin = newPin()
+    const { salt, hash } = hashPin(pin)
+    const m: Member = {
+      id: newId(),
+      code,
+      name: cleanText(x.name, 120),
+      email: cleanText(x.email, 200).toLowerCase() || undefined,
+      unit: cleanText(x.unit, 120) || undefined,
+      pinSalt: salt,
+      pinHash: hash,
+      createdAt: new Date().toISOString(),
+    }
+    await s.setJSON(m.id, m)
+    created.push({ code, name: m.name, email: m.email ?? "", unit: m.unit ?? "", pin })
+  }
+  return json({ created })
+}
+
+async function editMember(req: Request, id: string) {
+  const s = store("members")
+  const m = (await s.get(id, { type: "json" })) as Member | null
+  if (!m) return fail("Anggota tidak ditemukan", 404)
+  const body = await readBody<{ name?: string; code?: string; email?: string; unit?: string }>(req)
+  if (!body) return fail("Data tidak valid")
+  const next = { ...m }
+  if (body.name !== undefined) next.name = cleanText(body.name, 120) || m.name
+  if (body.email !== undefined) next.email = cleanText(body.email, 200).toLowerCase() || undefined
+  if (body.unit !== undefined) next.unit = cleanText(body.unit, 120) || undefined
+  if (body.code !== undefined) {
+    const code = cleanText(body.code, 20).toUpperCase().replace(/[^A-Z0-9-]/g, "")
+    if (!code) return fail("Kode tidak boleh kosong")
+    const clash = (await allMembers()).find((o) => o.id !== id && o.code.toUpperCase() === code)
+    if (clash) return fail(`Kode ${code} sudah dipakai ${clash.name}`)
+    next.code = code
+  }
+  await s.setJSON(id, next)
+  return json({ member: publicMember(next) })
+}
+
+async function resetPin(id: string) {
+  const s = store("members")
+  const m = (await s.get(id, { type: "json" })) as Member | null
+  if (!m) return fail("Anggota tidak ditemukan", 404)
+  const pin = newPin()
+  const { salt, hash } = hashPin(pin)
+  await s.setJSON(id, { ...m, pinSalt: salt, pinHash: hash })
+  return json({ code: m.code, name: m.name, pin })
+}
+
+async function saveEvent(req: Request, id?: string) {
+  const body = await readBody<Partial<Event>>(req)
+  if (!body) return fail("Data tidak valid")
+  const s = store("events")
+  const prev = id ? ((await s.get(id, { type: "json" })) as Event | null) : null
+  if (id && !prev) return fail("Kegiatan tidak ditemukan", 404)
+  const title = cleanText(body.title ?? prev?.title, 150)
+  const opens = Date.parse(String(body.opensAt ?? prev?.opensAt))
+  const closes = Date.parse(String(body.closesAt ?? prev?.closesAt))
+  if (!title) return fail("Nama kegiatan wajib diisi")
+  if (!Number.isFinite(opens) || !Number.isFinite(closes) || closes <= opens) {
+    return fail("Waktu tutup absensi harus setelah waktu buka")
+  }
+  const ev: Event = {
+    id: prev?.id ?? newId(),
+    title,
+    description: cleanText(body.description ?? prev?.description, 1000) || undefined,
+    location: cleanText(body.location ?? prev?.location, 200) || undefined,
+    opensAt: new Date(opens).toISOString(),
+    closesAt: new Date(closes).toISOString(),
+    createdAt: prev?.createdAt ?? new Date().toISOString(),
+  }
+  await s.setJSON(ev.id, ev)
+  return json({ event: ev })
+}
+
+async function deleteByPrefix(storeName: string, prefix: string) {
+  const s = store(storeName)
+  const { blobs } = await s.list({ prefix })
+  await Promise.all(blobs.map((b) => s.delete(b.key)))
+}
+
+async function deleteEvent(id: string) {
+  await Promise.all(["attend", "excuse", "photos"].map((n) => deleteByPrefix(n, `${id}/`)))
+  await store("events").delete(id)
+  return json({ ok: true })
+}
+
+async function deleteMember(id: string) {
+  // Keep past attendance records out of the recap by removing them too.
+  const stores = ["attend", "excuse", "photos"]
+  await Promise.all(
+    stores.map(async (n) => {
+      const s = store(n)
+      const { blobs } = await s.list()
+      await Promise.all(blobs.filter((b) => b.key.endsWith(`/${id}`)).map((b) => s.delete(b.key)))
+    }),
+  )
+  await store("members").delete(id)
+  return json({ ok: true })
+}
+
+async function adminEvents() {
+  const [events, members, att, exc] = await Promise.all([allEvents(), allMembers(), pairs("attend"), pairs("excuse")])
+  const ids = new Set(members.map((m) => m.id))
+  const count = (list: { eventId: string; memberId: string }[], id: string) =>
+    list.filter((p) => p.eventId === id && ids.has(p.memberId)).length
+  return json({
+    totalMembers: members.length,
+    events: events.map((e) => ({ ...e, state: eventState(e), hadir: count(att, e.id), excused: count(exc, e.id) })),
+  })
+}
+
+async function roster(eventId: string) {
+  const ev = (await store("events").get(eventId, { type: "json" })) as Event | null
+  if (!ev) return fail("Kegiatan tidak ditemukan", 404)
+  const members = await allMembers()
+  const att = store("attend")
+  const exc = store("excuse")
+  const rows = await Promise.all(
+    members.map(async (m) => {
+      const [a, x] = await Promise.all([
+        att.get(`${eventId}/${m.id}`, { type: "json" }) as Promise<Attendance | null>,
+        exc.get(`${eventId}/${m.id}`, { type: "json" }) as Promise<Excuse | null>,
+      ])
+      const status: Status = a ? "hadir" : x ? x.status : eventState(ev) === "closed" ? "alpa" : "belum"
+      return { ...publicMember(m), status, at: a?.at ?? null, note: x?.note ?? "", ip: a?.ip ?? "" }
+    }),
+  )
+  return json({ event: { ...ev, state: eventState(ev) }, rows })
+}
+
+async function setExcuse(req: Request, eventId: string) {
+  const body = await readBody<{ memberId?: string; status?: string | null; note?: string }>(req)
+  if (!body?.memberId) return fail("Data tidak valid")
+  const key = `${eventId}/${body.memberId}`
+  if (!body.status) {
+    await store("excuse").delete(key)
+    return json({ ok: true })
+  }
+  if (body.status !== "izin" && body.status !== "sakit") return fail("Status harus izin atau sakit")
+  const x: Excuse = { eventId, memberId: body.memberId, status: body.status, note: cleanText(body.note, 300) || undefined, at: new Date().toISOString() }
+  await store("excuse").setJSON(key, x)
+  return json({ ok: true })
+}
+
+async function recap() {
+  const [events, members, status] = await Promise.all([allEvents(), allMembers(), statusMap()])
+  const counted = events.filter((e) => eventState(e) !== "upcoming")
+  const rows = members.map((m) => {
+    const t = { hadir: 0, izin: 0, sakit: 0, alpa: 0, belum: 0 }
+    for (const e of counted) t[status(e, m.id)]++
+    return { ...publicMember(m), ...t }
+  })
+  return json({ events: counted.length, rows })
+}
+
+function csvCell(v: unknown) {
+  const s = String(v ?? "")
+  return /[",\n;]/.test(s) || /^[=+\-@]/.test(s) ? `"${s.replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"` : s
+}
+
+async function exportCsv() {
+  const [events, members, status] = await Promise.all([allEvents(), allMembers(), statusMap()])
+  const ordered = [...events].reverse()
+  const head = ["Kode", "Nama", "Email", "Unit", ...ordered.map((e) => `${e.title} (${e.opensAt.slice(0, 10)})`)]
+  const lines = [head, ...members.map((m) => [m.code, m.name, m.email ?? "", m.unit ?? "", ...ordered.map((e) => status(e, m.id))])]
+  const csv = "﻿" + lines.map((r) => r.map(csvCell).join(",")).join("\r\n")
+  return new Response(csv, {
+    headers: {
+      "content-type": "text/csv; charset=utf-8",
+      "content-disposition": `attachment; filename="rekap-absensi-${new Date().toISOString().slice(0, 10)}.csv"`,
+      "cache-control": "no-store",
+    },
+  })
+}
+
+// ---------- router ----------
+export default async (req: Request, context: Context) => {
+  if (!sameOrigin(req)) return fail("Permintaan ditolak", 403)
+  const session = readSession(req)
+  if (!session) return fail("Silakan masuk terlebih dahulu", 401)
+
+  const path = new URL(req.url).pathname.replace(/^\/api\//, "").split("/").filter(Boolean)
+  const [a, b, c, d] = path
+  const M = req.method
+
+  try {
+    if (a === "me" && M === "GET") return await me(session)
+    if (a === "photo" && b && c && M === "GET") return await photo(session, b, c)
+
+    if (session.role === "member") {
+      if (a === "events" && M === "GET") return await myEvents(session)
+      if (a === "checkin" && M === "POST") return await checkin(req, session, context)
+      if (a === "pin" && M === "POST") return await changePin(req, session)
+      return fail("Tidak ditemukan", 404)
+    }
+
+    // admin
+    if (a !== "admin") return fail("Tidak ditemukan", 404)
+    if (b === "members") {
+      if (!c && M === "GET") return json({ members: (await allMembers()).map(publicMember) })
+      if (!c && M === "POST") return await addMembers(req)
+      if (c && d === "reset-pin" && M === "POST") return await resetPin(c)
+      if (c && !d && M === "PATCH") return await editMember(req, c)
+      if (c && !d && M === "DELETE") return await deleteMember(c)
+    }
+    if (b === "events") {
+      if (!c && M === "GET") return await adminEvents()
+      if (!c && M === "POST") return await saveEvent(req)
+      if (c && !d && M === "GET") return await roster(c)
+      if (c && !d && M === "PATCH") return await saveEvent(req, c)
+      if (c && !d && M === "DELETE") return await deleteEvent(c)
+      if (c && d === "excuse" && M === "POST") return await setExcuse(req, c)
+    }
+    if (b === "recap" && M === "GET") return await recap()
+    if (b === "export.csv" && M === "GET") return await exportCsv()
+    return fail("Tidak ditemukan", 404)
+  } catch (err) {
+    console.error(err)
+    return fail("Terjadi kesalahan di server, coba lagi", 500)
+  }
+}
+
+export const config: Config = { path: ["/api/me", "/api/events", "/api/checkin", "/api/pin", "/api/photo/*", "/api/admin/*"] }
