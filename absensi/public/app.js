@@ -351,12 +351,17 @@ async function adminRoster(id, filter = "all") {
       <select id="filter" style="width:auto">
         ${["all", "hadir", "izin", "sakit", "belum", "alpa"].map((s) => `<option value="${s}" ${s === filter ? "selected" : ""}>${s === "all" ? "Semua status" : s[0].toUpperCase() + s.slice(1)}</option>`).join("")}
       </select>
+      <select id="unit" style="width:auto">
+        <option value="">Semua grup/elemen</option>
+        ${[...new Set(rows.map((r) => r.unit).filter(Boolean))].sort((a, b) => a.localeCompare(b, "id", { numeric: true })).map((u) => `<option>${esc(u)}</option>`).join("")}
+      </select>
       <input id="q" placeholder="Cari nama / kode" style="max-width:240px">
+      <button id="copyMissing">Salin daftar yang belum absen</button>
     </div>
     <div class="table-wrap"><table>
       <thead><tr><th>Kode</th><th>Nama</th><th>Status</th><th>Waktu</th><th>Foto</th><th class="noprint">Ubah status</th></tr></thead>
       <tbody>${shown.map((r) => `
-        <tr data-name="${esc((r.name + " " + r.code).toLowerCase())}">
+        <tr data-name="${esc((r.name + " " + r.code).toLowerCase())}" data-unit="${esc(r.unit)}">
           <td>${esc(r.code)}</td>
           <td>${esc(r.name)}${r.unit ? `<div class="small muted">${esc(r.unit)}</div>` : ""}${r.note ? `<div class="small muted">Ket: ${esc(r.note)}</div>` : ""}</td>
           <td><span class="chip ${r.status}">${r.status}</span></td>
@@ -371,9 +376,22 @@ async function adminRoster(id, filter = "all") {
   $("#back").onclick = adminEvents;
   $("#edit").onclick = () => eventDialog(ev);
   $("#filter").onchange = (e) => adminRoster(id, e.target.value);
-  $("#q").oninput = (e) => {
-    const q = e.target.value.toLowerCase();
-    pane.querySelectorAll("tbody tr").forEach((tr) => (tr.hidden = !tr.dataset.name.includes(q)));
+  const applyFilter = () => {
+    const q = $("#q").value.toLowerCase(), u = $("#unit").value;
+    pane.querySelectorAll("tbody tr").forEach((tr) => (tr.hidden = !tr.dataset.name.includes(q) || (u && tr.dataset.unit !== u)));
+  };
+  $("#q").oninput = applyFilter;
+  $("#unit").onchange = applyFilter;
+  $("#copyMissing").onclick = async () => {
+    const u = $("#unit").value;
+    const missing = rows.filter((r) => (r.status === "belum" || r.status === "alpa") && (!u || r.unit === u));
+    if (!missing.length) return toast("Semua sudah absen 🎉");
+    const groups = {};
+    missing.forEach((r) => (groups[r.unit || "Lainnya"] ||= []).push(r));
+    const text = [`Belum absen — ${ev.title} (${missing.length} orang)`, ...Object.keys(groups).sort((a, b) => a.localeCompare(b, "id", { numeric: true }))
+      .map((g) => `\n${g}\n` + groups[g].map((r, i) => `${i + 1}. ${r.name} (${r.code})`).join("\n"))].join("\n");
+    try { await navigator.clipboard.writeText(text); toast(`${missing.length} nama disalin, tinggal tempel di WhatsApp`); }
+    catch { openModal(`<h3>Belum absen</h3><textarea style="min-height:50vh">${esc(text)}</textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button onclick="closeModal()">Tutup</button></div>`); }
   };
   $("#del").onclick = async () => {
     if (!confirm(`Hapus kegiatan "${ev.title}" beserta semua absensi dan fotonya? Tindakan ini tidak bisa dibatalkan.`)) return;
