@@ -1,4 +1,4 @@
-# Absensi Anggota
+# Absensi Densus 82
 
 Aplikasi web absensi per kegiatan. Setiap anggota masuk dengan akunnya sendiri dan absen
 dengan **foto langsung dari kamera** (tidak bisa pilih dari galeri). Nama, kegiatan dan
@@ -15,7 +15,7 @@ Netlify Blobs untuk data dan foto. Tidak perlu database terpisah.
 
 ## Deploy ke Netlify (sekali saja)
 
-1. Di Netlify buka project **absensi-anggota-growch** → *Project configuration* →
+1. Di Netlify buka project **absensi-densus-82** → *Project configuration* →
    *Build & deploy* → *Link repository* → pilih GitHub `atra10/GROWCH`.
 2. Isi:
    - **Branch to deploy**: branch tempat folder ini berada
