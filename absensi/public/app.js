@@ -96,7 +96,7 @@ async function renderLogin(error) {
     </form>
     <p class="small muted center" style="margin-top:16px">${adminMode
       ? '<a href="#" id="toMember">Masuk sebagai anggota</a>'
-      : 'Kode anggota = No Serdik. PIN awal = No Serdik + 001. · <a href="#admin" id="toAdmin">Admin</a>'}</p>
+      : 'Kode anggota = No Serdik (3 angka, mis. 031). PIN awal = No Serdik + 001 (mis. 031001). · <a href="#admin" id="toAdmin">Admin</a>'}</p>
   </div>`;
   if (error) toast(error, true);
   $("#toAdmin")?.addEventListener("click", () => setTimeout(() => renderLogin(), 0));
@@ -464,7 +464,7 @@ function addMembersDialog() {
 function showPins(list) {
   const csv = toCsv([["Kode", "Nama", "Email", "Unit", "PIN"], ...list.map((m) => [m.code, m.name, m.email, m.unit, m.pin])]);
   openModal(`<h3>Kode &amp; PIN anggota</h3>
-    <p class="note">PIN awal = No Serdik + 001 (mis. kode 130 → PIN 130001). Minta setiap anggota segera mengganti PIN lewat tombol <b>Ganti PIN</b> setelah masuk pertama kali. Reset PIN mengembalikan ke PIN awal ini.</p>
+    <p class="note">PIN awal = No Serdik 3 angka + 001 (mis. 130 → 130001, 031 → 031001). Minta setiap anggota segera mengganti PIN lewat tombol <b>Ganti PIN</b> setelah masuk pertama kali. Reset PIN mengembalikan ke PIN awal ini.</p>
     <div class="table-wrap" style="max-height:45vh;margin-top:10px"><table class="pinlist"><thead><tr><th>Kode</th><th>Nama</th><th>PIN</th></tr></thead>
     <tbody>${list.map((m) => `<tr><td>${esc(m.code)}</td><td style="font-family:inherit">${esc(m.name)}</td><td><b>${esc(m.pin)}</b></td></tr>`).join("")}</tbody></table></div>
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button id="dl" class="primary">Unduh CSV</button><button onclick="closeModal()">Selesai</button></div>`);

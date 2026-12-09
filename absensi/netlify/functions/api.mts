@@ -13,6 +13,7 @@ import {
   fail,
   hashPin,
   json,
+  normalizeCode,
   newId,
   newPin,
   pairs,
@@ -154,7 +155,7 @@ async function addMembers(req: Request) {
   const s = store("members")
 
   for (const x of input) {
-    let code = cleanText(x.code, 20).toUpperCase().replace(/[^A-Z0-9-]/g, "")
+    let code = normalizeCode(cleanText(x.code, 20))
     if (!code || codes.has(code)) ({ code, n } = nextCode(codes, n))
     codes.add(code)
     const pin = defaultPin(code)
@@ -186,7 +187,7 @@ async function editMember(req: Request, id: string) {
   if (body.email !== undefined) next.email = cleanText(body.email, 200).toLowerCase() || undefined
   if (body.unit !== undefined) next.unit = cleanText(body.unit, 120) || undefined
   if (body.code !== undefined) {
-    const code = cleanText(body.code, 20).toUpperCase().replace(/[^A-Z0-9-]/g, "")
+    const code = normalizeCode(cleanText(body.code, 20))
     if (!code) return fail("Kode tidak boleh kosong")
     const clash = (await allMembers()).find((o) => o.id !== id && o.code.toUpperCase() === code)
     if (clash) return fail(`Kode ${code} sudah dipakai ${clash.name}`)

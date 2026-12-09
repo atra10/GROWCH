@@ -148,8 +148,15 @@ export async function allMembers(): Promise<Member[]> {
   return list.filter((m): m is Member => !!m).sort((a, b) => a.code.localeCompare(b.code, "id", { numeric: true }))
 }
 
+// Member code = No Serdik. Numbers shorter than 3 digits get leading zeros (31 -> 031),
+// because spreadsheets often drop them.
+export function normalizeCode(raw: string): string {
+  const code = String(raw ?? "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 20)
+  return /^\d{1,2}$/.test(code) ? code.padStart(3, "0") : code
+}
+
 export async function findMemberByCode(code: string): Promise<Member | null> {
-  const wanted = code.trim().toUpperCase()
+  const wanted = normalizeCode(code)
   return (await allMembers()).find((m) => m.code.toUpperCase() === wanted) ?? null
 }
 
