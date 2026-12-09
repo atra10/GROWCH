@@ -120,6 +120,8 @@ async function checkin(req: Request, session: Session, context: Context) {
   }
   const { modified } = await store("attend").setJSON(key, record, { onlyIfNew: true })
   if (!modified) return fail("Anda sudah absen di kegiatan ini", 409)
+  // Separate small store so the full recap can read only the notes, not every attendance record.
+  if (record.note) await store("notes").setJSON(key, { note: record.note })
   return json({ ok: true, at: record.at })
 }
 
@@ -241,14 +243,14 @@ async function deleteByPrefix(storeName: string, prefix: string) {
 }
 
 async function deleteEvent(id: string) {
-  await Promise.all(["attend", "excuse", "photos"].map((n) => deleteByPrefix(n, `${id}/`)))
+  await Promise.all(["attend", "excuse", "photos", "notes"].map((n) => deleteByPrefix(n, `${id}/`)))
   await store("events").delete(id)
   return json({ ok: true })
 }
 
 async function deleteMember(id: string) {
   // Keep past attendance records out of the recap by removing them too.
-  const stores = ["attend", "excuse", "photos"]
+  const stores = ["attend", "excuse", "photos", "notes"]
   await Promise.all(
     stores.map(async (n) => {
       const s = store(n)
@@ -320,11 +322,30 @@ function csvCell(v: unknown) {
   return /[",\n;]/.test(s) || /^[=+\-@]/.test(s) ? `"${s.replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"` : s
 }
 
+// Notes per "<eventId>/<memberId>": the member's own check-in note, else the admin's izin/sakit note.
+async function noteMap() {
+  const notes = new Map<string, string>()
+  const read = async (storeName: string) => {
+    const s = store(storeName)
+    const keys = await pairs(storeName)
+    await Promise.all(
+      keys.map(async (p) => {
+        const k = `${p.eventId}/${p.memberId}`
+        const v = (await s.get(k, { type: "json" })) as { note?: string } | null
+        if (v?.note && !notes.has(k)) notes.set(k, v.note)
+      }),
+    )
+  }
+  await read("notes")
+  await read("excuse")
+  return notes
+}
+
 async function exportCsv() {
-  const [events, members, status] = await Promise.all([allEvents(), allMembers(), statusMap()])
+  const [events, members, status, notes] = await Promise.all([allEvents(), allMembers(), statusMap(), noteMap()])
   const ordered = [...events].reverse()
-  const head = ["Kode", "Nama", "Email", "Unit", ...ordered.map((e) => `${e.title} (${e.opensAt.slice(0, 10)})`)]
-  const lines = [head, ...members.map((m) => [m.code, m.name, m.email ?? "", m.unit ?? "", ...ordered.map((e) => status(e, m.id))])]
+  const head = ["Kode", "Nama", "Email", "Unit", ...ordered.flatMap((e) => [`${e.title} (${e.opensAt.slice(0, 10)})`, "Keterangan"])]
+  const lines = [head, ...members.map((m) => [m.code, m.name, m.email ?? "", m.unit ?? "", ...ordered.flatMap((e) => [status(e, m.id), notes.get(`${e.id}/${m.id}`) ?? ""])])]
   const csv = "﻿" + lines.map((r) => r.map(csvCell).join(",")).join("\r\n")
   return new Response(csv, {
     headers: {
