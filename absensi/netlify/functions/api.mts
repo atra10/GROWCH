@@ -126,9 +126,12 @@ async function checkin(req: Request, session: Session, context: Context) {
   const key = `${ev.id}/${session.sub}`
   const done = "Anda sudah mengirim absensi untuk kegiatan ini"
   if (await store("override").getMetadata(key)) return fail("Status Anda untuk kegiatan ini sudah ditetapkan admin", 409)
-  if (await store("attend").getMetadata(key)) return fail(done, 409)
+  // A member may change hadir -> izin/ALP or sakit while the event is not closed.
+  // Izin/ALP and sakit are final.
+  const hadir = (await store("attend").get(key, { type: "json" })) as Attendance | null
+  if (hadir && kind === "hadir") return fail(done, 409)
   const prev = (await store("excuse").get(key, { type: "json" })) as Excuse | null
-  if (prev?.byMember) return fail(done, 409)
+  if (prev?.byMember) return fail("Izin/ALP atau sakit yang sudah dikirim tidak bisa diubah", 409)
 
   await store("photos").set(key, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length) as ArrayBuffer)
 
@@ -142,8 +145,11 @@ async function checkin(req: Request, session: Session, context: Context) {
       byMember: true,
       photoBytes: bytes.length,
       ip: context.ip,
+      prevHadirAt: hadir?.at,
+      prevHadirNote: hadir?.note,
     }
     await store("excuse").setJSON(key, x)
+    if (hadir) await Promise.all([store("attend").delete(key), store("notes").delete(key)])
     return json({ ok: true, at: x.at, status: kind })
   }
   const record: Attendance = {
@@ -336,6 +342,7 @@ async function roster(eventId: string) {
         at: a?.at ?? (fromMember ? x!.at : null),
         note: o?.note ?? a?.note ?? x?.note ?? "",
         memberNote: o ? a?.note ?? x?.note ?? "" : "",
+        prevHadirAt: !a && x?.prevHadirAt ? x.prevHadirAt : null,
         ip: a?.ip ?? (fromMember ? x!.ip ?? "" : ""),
         photo: !!a || (fromMember && !!x!.photoBytes),
         byMember: fromMember,

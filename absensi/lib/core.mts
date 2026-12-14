@@ -55,6 +55,9 @@ export type Excuse = {
   byMember?: boolean
   photoBytes?: number
   ip?: string
+  // Set when the member first checked in as hadir and later changed to izin/sakit.
+  prevHadirAt?: string
+  prevHadirNote?: string
 }
 
 export type Session = { sub: string; role: "member" | "admin"; exp: number }

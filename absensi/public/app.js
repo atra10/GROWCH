@@ -149,6 +149,10 @@ async function renderMember() {
   const closed = data.events.filter((e) => e.state === "closed");
   const actions = (e) => {
     if (e.locked) return `${chip(e.status)}<div class="small muted">ditetapkan admin</div>`;
+    if (e.status === "hadir" && e.state !== "closed") return `${chip("hadir")}
+      <div class="row" style="justify-content:flex-end;margin-top:6px"><span class="small muted">Ubah ke:</span>
+      <button data-kind="izin" data-change="1" data-ev="${esc(e.id)}">Izin/ALP</button>
+      <button data-kind="sakit" data-change="1" data-ev="${esc(e.id)}">Sakit</button></div>`;
     if (e.status === "hadir" || (e.photo && e.status !== "belum")) return chip(e.status);
     if (e.state === "closed") return chip(e.status);
     // Not sent yet (or only marked by admin): offer the three options.
@@ -179,7 +183,10 @@ async function renderMember() {
     ${upcoming.length ? `<h2>Akan datang</h2><p class="small muted" style="margin-top:-4px">Izin/ALP dan sakit sudah bisa dikirim sebelum absensi dibuka.</p>${upcoming.map(card).join("")}` : ""}
     <h2>Riwayat ${total ? `<span class="muted small">· hadir ${hadir} dari ${total} kegiatan</span>` : ""}</h2>
     ${closed.length ? closed.map(card).join("") : `<p class="muted">Belum ada riwayat.</p>`}`;
-  app.querySelectorAll("[data-kind]").forEach((b) => (b.onclick = () => checkinDialog(data.events.find((e) => e.id === b.dataset.ev), b.dataset.kind)));
+  app.querySelectorAll("[data-kind]").forEach((b) => (b.onclick = () => {
+    if (b.dataset.change && !confirm(`Ubah dari Hadir menjadi ${LABEL[b.dataset.kind]}? Setelah dikirim, ${LABEL[b.dataset.kind]} tidak bisa diubah lagi.`)) return;
+    checkinDialog(data.events.find((e) => e.id === b.dataset.ev), b.dataset.kind);
+  }));
   app.querySelectorAll("[data-photo]").forEach((a) => (a.onclick = (ev) => { ev.preventDefault(); showPhoto(`/api/photo/${encodeURIComponent(a.dataset.photo)}/${encodeURIComponent(me.member.id)}`); }));
 }
 
@@ -212,7 +219,7 @@ function checkinDialog(ev, kind = "hadir") {
       : "Kirim foto bukti izin/ALP, misalnya surat izin atau tangkapan layar. Boleh ambil foto atau pilih dari galeri.";
   openModal(`
     <h3>${LABEL[kind]}: ${esc(ev.title)}</h3>
-    <p class="small muted" style="margin:0 0 10px">${intro} Nama, kegiatan, status, dan waktu akan tercetak di foto.</p>
+    <p class="small muted" style="margin:0 0 10px">${intro} Nama, kegiatan, status, dan waktu akan tercetak di foto.${isHadir ? "" : " <b>Setelah dikirim, tidak bisa diubah lagi.</b>"}</p>
     <div class="cam" id="cam"><video id="video" playsinline muted></video></div>
     <p id="camMsg" class="small center" style="color:var(--alpa)"></p>
     <label for="note" style="margin-top:4px">Keterangan (opsional)</label>
@@ -405,7 +412,7 @@ async function adminRoster(id, filter = "all") {
           <td>${esc(r.name)}${r.unit ? `<div class="small muted">${esc(r.unit)}</div>` : ""}${r.note ? `<div class="small muted">Ket: ${esc(r.note)}</div>` : ""}${r.memberNote ? `<div class="small muted">Ket. anggota: ${esc(r.memberNote)}</div>` : ""}</td>
           <td>${chip(r.status)}${r.byAdmin
             ? `<div class="small muted">diubah admin${r.sentByMember ? ` · anggota mengirim ${LABEL[r.sent]}` : ""}</div>`
-            : r.byMember ? `<div class="small muted">dikirim anggota</div>` : ""}</td>
+            : r.byMember ? `<div class="small muted">dikirim anggota${r.prevHadirAt ? ` · sebelumnya Hadir pukul ${fmtTime(r.prevHadirAt)}` : ""}</div>` : ""}</td>
           <td class="small">${r.at ? fmtTime(r.at) : "–"}</td>
           <td>${r.photo ? `<img class="thumb" loading="lazy" src="${photoUrl(r)}" data-big="${esc(r.id)}" alt="">` : ""}</td>
           <td class="noprint"><select data-ex="${esc(r.id)}" style="width:auto;padding:6px">
