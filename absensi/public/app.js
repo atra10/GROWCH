@@ -148,6 +148,7 @@ async function renderMember() {
   const upcoming = data.events.filter((e) => e.state === "upcoming").reverse();
   const closed = data.events.filter((e) => e.state === "closed");
   const actions = (e) => {
+    if (e.locked) return `${chip(e.status)}<div class="small muted">ditetapkan admin</div>`;
     if (e.status === "hadir" || (e.photo && e.status !== "belum")) return chip(e.status);
     if (e.state === "closed") return chip(e.status);
     // Not sent yet (or only marked by admin): offer the three options.
@@ -397,18 +398,20 @@ async function adminRoster(id, filter = "all") {
       <button id="copyMissing">Salin daftar yang belum absen</button>
     </div>
     <div class="table-wrap"><table>
-      <thead><tr><th>Kode</th><th>Nama</th><th>Status</th><th>Waktu</th><th>Foto</th><th class="noprint">Ubah status</th></tr></thead>
+      <thead><tr><th>Kode</th><th>Nama</th><th>Status</th><th>Waktu</th><th>Foto</th><th class="noprint">Ubah status (admin)</th></tr></thead>
       <tbody>${shown.map((r) => `
         <tr data-name="${esc((r.name + " " + r.code).toLowerCase())}" data-unit="${esc(r.unit)}">
           <td>${esc(r.code)}</td>
-          <td>${esc(r.name)}${r.unit ? `<div class="small muted">${esc(r.unit)}</div>` : ""}${r.note ? `<div class="small muted">Ket: ${esc(r.note)}</div>` : ""}</td>
-          <td>${chip(r.status)}${r.byMember ? `<div class="small muted">dikirim anggota</div>` : ""}</td>
+          <td>${esc(r.name)}${r.unit ? `<div class="small muted">${esc(r.unit)}</div>` : ""}${r.note ? `<div class="small muted">Ket: ${esc(r.note)}</div>` : ""}${r.memberNote ? `<div class="small muted">Ket. anggota: ${esc(r.memberNote)}</div>` : ""}</td>
+          <td>${chip(r.status)}${r.byAdmin
+            ? `<div class="small muted">diubah admin${r.sentByMember ? ` · anggota mengirim ${LABEL[r.sent]}` : ""}</div>`
+            : r.byMember ? `<div class="small muted">dikirim anggota</div>` : ""}</td>
           <td class="small">${r.at ? fmtTime(r.at) : "–"}</td>
           <td>${r.photo ? `<img class="thumb" loading="lazy" src="${photoUrl(r)}" data-big="${esc(r.id)}" alt="">` : ""}</td>
-          <td class="noprint">${r.status === "hadir" ? "" : `<select data-ex="${esc(r.id)}" style="width:auto;padding:6px">
-            <option value="">${ev.state === "closed" ? "Alpa" : "Belum"}</option>
-            <option value="izin" ${r.status === "izin" ? "selected" : ""}>Izin/ALP</option>
-            <option value="sakit" ${r.status === "sakit" ? "selected" : ""}>Sakit</option></select>`}</td>
+          <td class="noprint"><select data-ex="${esc(r.id)}" style="width:auto;padding:6px">
+            <option value="">Otomatis (${LABEL[r.sent]}${r.sentByMember ? ", kiriman anggota" : ""})</option>
+            ${["hadir", "izin", "sakit", "alpa"].map((s) => `<option value="${s}" ${r.adminStatus === s ? "selected" : ""}>${LABEL[s]}</option>`).join("")}
+          </select></td>
         </tr>`).join("")}</tbody>
     </table></div>`;
   $("#back").onclick = adminEvents;
@@ -443,7 +446,11 @@ async function adminRoster(id, filter = "all") {
   }));
   pane.querySelectorAll("[data-ex]").forEach((sel) => (sel.onchange = async () => {
     let note = "";
-    if (sel.value) note = prompt("Keterangan (opsional):") ?? "";
+    if (sel.value) {
+      const typed = prompt(`Ubah status menjadi ${LABEL[sel.value]}. Keterangan (opsional):`);
+      if (typed === null) { adminRoster(id, filter); return; } // dibatalkan
+      note = typed;
+    }
     try { await api(`/api/admin/events/${ev.id}/excuse`, { method: "POST", body: { memberId: sel.dataset.ex, status: sel.value || null, note } }); toast("Status disimpan"); adminRoster(id, filter); }
     catch (err) { toast(err.message, true); }
   }));

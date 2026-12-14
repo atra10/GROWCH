@@ -28,20 +28,31 @@ const MAX_PHOTO_BYTES = 3 * 1024 * 1024
 type Status = "hadir" | "izin" | "sakit" | "alpa" | "belum"
 const LABEL: Record<Status, string> = { hadir: "Hadir", izin: "Izin/ALP", sakit: "Sakit", alpa: "Alpa", belum: "Belum" }
 
-async function statusMap(eventId?: string) {
-  const [att, exc] = await Promise.all([pairs("attend", eventId), pairs("excuse", eventId)])
-  const present = new Set(att.map((p) => `${p.eventId}/${p.memberId}`))
-  const excused = new Map<string, string>()
-  // excuse status is needed, so read those records (few)
-  const s = store("excuse")
+// Status set by an admin. It wins over whatever the member sent; the member's photo is kept.
+type Override = { status: "hadir" | "izin" | "sakit" | "alpa"; note?: string; at: string }
+const ADMIN_STATUSES = ["hadir", "izin", "sakit", "alpa"]
+
+async function readStatuses(storeName: string, eventId?: string) {
+  const s = store(storeName)
+  const out = new Map<string, string>()
+  const keys = await pairs(storeName, eventId)
   await Promise.all(
-    exc.map(async (p) => {
-      const e = (await s.get(`${p.eventId}/${p.memberId}`, { type: "json" })) as Excuse | null
-      if (e) excused.set(`${p.eventId}/${p.memberId}`, e.status)
+    keys.map(async (p) => {
+      const k = `${p.eventId}/${p.memberId}`
+      const v = (await s.get(k, { type: "json" })) as { status?: string } | null
+      if (v?.status) out.set(k, v.status)
     }),
   )
+  return out
+}
+
+async function statusMap(eventId?: string) {
+  const [att, excused, overrides] = await Promise.all([pairs("attend", eventId), readStatuses("excuse", eventId), readStatuses("override", eventId)])
+  const present = new Set(att.map((p) => `${p.eventId}/${p.memberId}`))
   return (ev: Event, memberId: string): Status => {
     const k = `${ev.id}/${memberId}`
+    const o = overrides.get(k)
+    if (o) return o as Status
     if (present.has(k)) return "hadir"
     const x = excused.get(k)
     if (x) return x as Status
@@ -84,11 +95,12 @@ async function me(session: Session) {
 }
 
 async function myEvents(session: Session) {
-  const [events, status, photos] = await Promise.all([allEvents(), statusMap(), pairs("photos")])
+  const [events, status, photos, overrides] = await Promise.all([allEvents(), statusMap(), pairs("photos"), pairs("override")])
   const mine = new Set(photos.filter((p) => p.memberId === session.sub).map((p) => p.eventId))
+  const locked = new Set(overrides.filter((p) => p.memberId === session.sub).map((p) => p.eventId))
   return json({
     now: new Date().toISOString(),
-    events: events.map((e) => ({ ...e, state: eventState(e), status: status(e, session.sub), photo: mine.has(e.id) })),
+    events: events.map((e) => ({ ...e, state: eventState(e), status: status(e, session.sub), photo: mine.has(e.id), locked: locked.has(e.id) })),
   })
 }
 
@@ -113,6 +125,7 @@ async function checkin(req: Request, session: Session, context: Context) {
 
   const key = `${ev.id}/${session.sub}`
   const done = "Anda sudah mengirim absensi untuk kegiatan ini"
+  if (await store("override").getMetadata(key)) return fail("Status Anda untuk kegiatan ini sudah ditetapkan admin", 409)
   if (await store("attend").getMetadata(key)) return fail(done, 409)
   const prev = (await store("excuse").get(key, { type: "json" })) as Excuse | null
   if (prev?.byMember) return fail(done, 409)
@@ -267,14 +280,14 @@ async function deleteByPrefix(storeName: string, prefix: string) {
 }
 
 async function deleteEvent(id: string) {
-  await Promise.all(["attend", "excuse", "photos", "notes"].map((n) => deleteByPrefix(n, `${id}/`)))
+  await Promise.all(["attend", "excuse", "photos", "notes", "override"].map((n) => deleteByPrefix(n, `${id}/`)))
   await store("events").delete(id)
   return json({ ok: true })
 }
 
 async function deleteMember(id: string) {
   // Keep past attendance records out of the recap by removing them too.
-  const stores = ["attend", "excuse", "photos", "notes"]
+  const stores = ["attend", "excuse", "photos", "notes", "override"]
   await Promise.all(
     stores.map(async (n) => {
       const s = store(n)
@@ -287,13 +300,11 @@ async function deleteMember(id: string) {
 }
 
 async function adminEvents() {
-  const [events, members, att, exc] = await Promise.all([allEvents(), allMembers(), pairs("attend"), pairs("excuse")])
-  const ids = new Set(members.map((m) => m.id))
-  const count = (list: { eventId: string; memberId: string }[], id: string) =>
-    list.filter((p) => p.eventId === id && ids.has(p.memberId)).length
+  const [events, members, status] = await Promise.all([allEvents(), allMembers(), statusMap()])
+  const count = (e: Event, wanted: Status[]) => members.filter((m) => wanted.includes(status(e, m.id))).length
   return json({
     totalMembers: members.length,
-    events: events.map((e) => ({ ...e, state: eventState(e), hadir: count(att, e.id), excused: count(exc, e.id) })),
+    events: events.map((e) => ({ ...e, state: eventState(e), hadir: count(e, ["hadir"]), excused: count(e, ["izin", "sakit"]) })),
   })
 }
 
@@ -303,19 +314,28 @@ async function roster(eventId: string) {
   const members = await allMembers()
   const att = store("attend")
   const exc = store("excuse")
+  const ovr = store("override")
   const rows = await Promise.all(
     members.map(async (m) => {
-      const [a, x] = await Promise.all([
+      const [a, x, o] = await Promise.all([
         att.get(`${eventId}/${m.id}`, { type: "json" }) as Promise<Attendance | null>,
         exc.get(`${eventId}/${m.id}`, { type: "json" }) as Promise<Excuse | null>,
+        ovr.get(`${eventId}/${m.id}`, { type: "json" }) as Promise<Override | null>,
       ])
-      const status: Status = a ? "hadir" : x ? x.status : eventState(ev) === "closed" ? "alpa" : "belum"
+      // What the member sent (or an older admin izin/sakit), before any admin override.
+      const sent: Status = a ? "hadir" : x ? x.status : eventState(ev) === "closed" ? "alpa" : "belum"
+      const status: Status = o ? o.status : sent
       const fromMember = !a && !!x?.byMember
       return {
         ...publicMember(m),
         status,
+        sent,
+        adminStatus: o?.status ?? "",
+        byAdmin: !!o,
+        sentByMember: !!a || fromMember,
         at: a?.at ?? (fromMember ? x!.at : null),
-        note: a?.note ?? x?.note ?? "",
+        note: o?.note ?? a?.note ?? x?.note ?? "",
+        memberNote: o ? a?.note ?? x?.note ?? "" : "",
         ip: a?.ip ?? (fromMember ? x!.ip ?? "" : ""),
         photo: !!a || (fromMember && !!x!.photoBytes),
         byMember: fromMember,
@@ -329,19 +349,16 @@ async function setExcuse(req: Request, eventId: string) {
   const body = await readBody<{ memberId?: string; status?: string | null; note?: string }>(req)
   if (!body?.memberId) return fail("Data tidak valid")
   const key = `${eventId}/${body.memberId}`
-  const prev = (await store("excuse").get(key, { type: "json" })) as Excuse | null
   if (!body.status) {
-    await store("excuse").delete(key)
-    // Remove the member's proof photo too, unless it belongs to a hadir check-in.
-    if (prev?.byMember && !(await store("attend").getMetadata(key))) await store("photos").delete(key)
+    // Back to automatic: the member's own submission counts again.
+    await store("override").delete(key)
+    const prev = (await store("excuse").get(key, { type: "json" })) as Excuse | null
+    if (prev && !prev.byMember) await store("excuse").delete(key) // older admin-set izin/sakit
     return json({ ok: true })
   }
-  if (body.status !== "izin" && body.status !== "sakit") return fail("Status harus izin atau sakit")
-  const note = cleanText(body.note, 300)
-  const x: Excuse = prev?.byMember
-    ? { ...prev, status: body.status, note: note || prev.note }
-    : { eventId, memberId: body.memberId, status: body.status, note: note || undefined, at: new Date().toISOString() }
-  await store("excuse").setJSON(key, x)
+  if (!ADMIN_STATUSES.includes(body.status)) return fail("Status tidak valid")
+  const o: Override = { status: body.status as Override["status"], note: cleanText(body.note, 300) || undefined, at: new Date().toISOString() }
+  await store("override").setJSON(key, o)
   return json({ ok: true })
 }
 
@@ -375,6 +392,7 @@ async function noteMap() {
       }),
     )
   }
+  await read("override")
   await read("notes")
   await read("excuse")
   return notes
